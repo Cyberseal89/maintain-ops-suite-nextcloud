@@ -2171,7 +2171,7 @@ var S1000D_INFO_CODES = [
   ['941','📦 941 — Illustrated Parts Data'],
 ];
 // Auto-suggest category from info code when tech writer picks a DM type
-var S1000D_INFO_TO_CATEGORY = {'040':'tech_manual','300':'test_plan','410':'fmea','420':'other','520':'sop','720':'sop','913':'sop','941':'other'};
+var S1000D_INFO_TO_CATEGORY = {'040':'tech_manual','300':'test_plan','410':'fmea','420':'test_plan','520':'sop','720':'sop','913':'sop','941':'other'};
 
 var S1000D_IC_LABELS = {
   '040':'📘 Description',
@@ -4312,7 +4312,7 @@ async function showDocumentForm(existing, defaultAssetId, onSave, forceDocType) 
     var ic  = infoCodeSel.value;
     if (!aid || !ic) { dmcPreview.value=''; return; }
     var a = assetMap[aid];
-    dmcPreview.value = a ? previewDmc(a.asset_id_label||a.asset_code, ic, 'A') : '';
+    dmcPreview.value = a ? previewDmc(a.asset_code||a.asset_id_label, ic, 'A') : '';
   }
   f.assetId.onchange  = updateDmcPreview;
   infoCodeSel.onchange = () => {
