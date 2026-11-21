@@ -17,6 +17,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ManpowerController extends Controller {
 
@@ -34,7 +35,7 @@ class ManpowerController extends Controller {
 
     // ── Personnel ─────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexPersonnel(): DataResponse {
         $platformId = $this->request->getParam('platform_id') ? (int)$this->request->getParam('platform_id') : null;
         $shopId     = $this->request->getParam('shop_id')     ? (int)$this->request->getParam('shop_id')     : null;
@@ -45,7 +46,7 @@ class ManpowerController extends Controller {
         ));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showPersonnel(int $id): DataResponse {
         try {
             $p = $this->personnelMapper->find($id)->jsonSerialize();
@@ -68,7 +69,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createPersonnel(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -93,7 +94,7 @@ class ManpowerController extends Controller {
         return new DataResponse($this->personnelMapper->insert($p)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updatePersonnel(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -120,7 +121,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyPersonnel(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -136,7 +137,7 @@ class ManpowerController extends Controller {
 
     // ── Personnel skills ──────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexPersonnelSkills(int $id): DataResponse {
         $links = $this->skillLinkMapper->findByPersonnel($id);
         $out = [];
@@ -149,7 +150,7 @@ class ManpowerController extends Controller {
         return new DataResponse($out);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addPersonnelSkill(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -170,7 +171,7 @@ class ManpowerController extends Controller {
         return new DataResponse($this->skillLinkMapper->insert($ps)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updatePersonnelSkill(int $id, int $skillLinkId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -191,7 +192,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function removePersonnelSkill(int $id, int $skillLinkId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -206,7 +207,7 @@ class ManpowerController extends Controller {
 
     // ── Skills Catalog ────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexSkills(): DataResponse {
         $category = $this->request->getParam('category') ?: null;
         return new DataResponse(array_map(
@@ -215,7 +216,7 @@ class ManpowerController extends Controller {
         ));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showSkill(int $skillId): DataResponse {
         try {
             $skill = $this->catalogMapper->find($skillId)->jsonSerialize();
@@ -243,7 +244,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createSkill(): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -266,7 +267,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateSkill(int $skillId): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -287,7 +288,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroySkill(int $skillId): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -302,7 +303,7 @@ class ManpowerController extends Controller {
 
     // ── Manpower Requirements ─────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexRequirements(): DataResponse {
         $sourceType = $this->request->getParam('source_type') ?: null;
         $sourceId   = $this->request->getParam('source_id')   ? (int)$this->request->getParam('source_id') : null;
@@ -325,7 +326,7 @@ class ManpowerController extends Controller {
         return new DataResponse($out);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createRequirement(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -346,7 +347,7 @@ class ManpowerController extends Controller {
         return new DataResponse($this->reqMapper->insert($r)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateRequirement(int $reqId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -367,7 +368,7 @@ class ManpowerController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyRequirement(int $reqId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

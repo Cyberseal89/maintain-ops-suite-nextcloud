@@ -1,8 +1,9 @@
-/* Maintain Ops Suite — Service Worker v3.24.6 */
-const SHELL_CACHE = 'mos-shell-3.24.6';
-const API_CACHE   = 'mos-api-3.24.6';
+/* Maintain Ops Suite — Service Worker v3.35.0 */
+const SHELL_CACHE = 'mos-shell-3.35.0';
+const API_CACHE   = 'mos-api-3.35.0';
 
 const SHELL_ASSETS = [
+    self.registration.scope + 'js/ops_suite-sw.js',
     self.registration.scope + 'js/ops_suite-main.js',
     self.registration.scope + 'css/ops_suite-style.css',
     self.registration.scope + 'img/app.svg',

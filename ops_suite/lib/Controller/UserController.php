@@ -8,6 +8,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserManager;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class UserController extends Controller {
     public function __construct(
@@ -19,7 +20,7 @@ class UserController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $users = [];
         $this->userManager->callForSeenUsers(function (\OCP\IUser $user) use (&$users) {
@@ -33,7 +34,7 @@ class UserController extends Controller {
         return new DataResponse($users);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function groups(): DataResponse {
         $groups = [];
         foreach ($this->groupManager->search('') as $group) {

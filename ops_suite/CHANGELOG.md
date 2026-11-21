@@ -4,6 +4,22 @@ All notable changes to Maintain Ops Suite are documented here.
 
 ## [Unreleased]
 
+## [3.35.0] - 2026-11-06
+### Changed
+- Nextcloud compatibility raised to 27–35 (was capped at 33, so NC34/35 refused to enable the app)
+- Main page no longer uses `\OC::$server->get*()` shortcuts (removed in NC34 — page fataled); URLs now passed from PageController
+- Offline banner / service worker registration moved from inline `<script>` to `js/ops_suite-sw.js` (no private CSP nonce manager)
+- Controller `@NoAdminRequired` / `@NoCSRFRequired` / `@PublicPage` docblock annotations replaced with PHP attributes (298 endpoints)
+- Login hook moved from private `\OC\User::postLogin` emitter to a `UserLoggedInEvent` listener
+- Migrations no longer use Doctrine `changeColumn()` / `Doctrine\DBAL\Types` (NC35 schema wrapper); use `OCP\DB\Types` and column setters
+- ReportController uses `getDatabaseProvider()` on NC28+ instead of deprecated `getDatabasePlatform()`
+- Service worker cache key bumped so clients drop stale JS after upgrade
+
+### Fixed
+- `AltofleetOfflineCheck` background job and `SeedFailureModes` repair step are now declared in `info.xml` — the previous `registerBackgroundJob`/`registerRepairStep` calls never existed on any NC version, so the repair step never ran and the job was re-queued on every request
+- AltoFleet agent upload/download now honours `datadirectory` from config.php instead of assuming `SERVERROOT/data`
+- 3D models can be saved without a linked document (`document_id` nullable)
+
 ## [2.5.1] - 2026-06-18
 ### Added
 - The Library: "📂 Browse" button on document create/edit form opens a full Nextcloud file browser to attach a file to the revision

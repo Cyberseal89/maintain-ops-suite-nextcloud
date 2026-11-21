@@ -7,6 +7,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\AppFramework\Controller;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class TrainingController extends Controller {
     public function __construct(
@@ -27,9 +28,9 @@ class TrainingController extends Controller {
     private function now(): string { return date('Y-m-d\TH:i:s'); }
 
     /**
-     * @NoAdminRequired
      * GET /api/training — list all requirements
      */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $status     = $this->request->getParam('status')      ?: null;
         $assignedTo = $this->request->getParam('assigned_to') ?: null;
@@ -52,17 +53,17 @@ class TrainingController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/training/{id}
      */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         return new DataResponse($this->mapper->find($id)->jsonSerialize());
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/training
      */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->canWrite()) return new DataResponse(['error'=>'Forbidden'], 403);
         $tr = new TrainingRequirement();
@@ -87,9 +88,9 @@ class TrainingController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * PUT /api/training/{id}
      */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->canWrite()) return new DataResponse(['error'=>'Forbidden'], 403);
         $tr = $this->mapper->find($id);
@@ -112,9 +113,9 @@ class TrainingController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * DELETE /api/training/{id}
      */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->canWrite()) return new DataResponse(['error'=>'Forbidden'], 403);
         $this->mapper->delete($this->mapper->find($id));

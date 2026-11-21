@@ -17,6 +17,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class MbseController extends Controller {
     public function __construct(
@@ -34,7 +35,7 @@ class MbseController extends Controller {
 
     // ── Requirements ──────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexRequirements(): DataResponse {
         $assetId  = $this->request->getParam('asset_id')          ? (int)$this->request->getParam('asset_id')          : null;
         $modId    = $this->request->getParam('modernization_id')  ? (int)$this->request->getParam('modernization_id')  : null;
@@ -44,7 +45,7 @@ class MbseController extends Controller {
         return new DataResponse(array_map(fn($r) => $r->jsonSerialize(), $reqs));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showRequirement(int $id): DataResponse {
         try {
             $req  = $this->reqMapper->find($id);
@@ -59,7 +60,7 @@ class MbseController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createRequirement(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -97,7 +98,7 @@ class MbseController extends Controller {
         return new DataResponse($this->reqMapper->insert($req)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateRequirement(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -124,7 +125,7 @@ class MbseController extends Controller {
         return new DataResponse($this->reqMapper->update($req)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyRequirement(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -140,7 +141,7 @@ class MbseController extends Controller {
 
     // ── Traceability ──────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addTrace(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -160,7 +161,7 @@ class MbseController extends Controller {
         return new DataResponse($this->tracMapper->insert($trace)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function deleteTrace(int $id, int $traceId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -175,7 +176,7 @@ class MbseController extends Controller {
 
     // ── Interfaces ────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexInterfaces(): DataResponse {
         $type    = $this->request->getParam('interface_type')       ?: null;
         $status  = $this->request->getParam('status')               ?: null;
@@ -189,7 +190,7 @@ class MbseController extends Controller {
         return new DataResponse(array_map(fn($i) => $i->jsonSerialize(), $ifaces));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showInterface(int $id): DataResponse {
         try {
             return new DataResponse($this->ifMapper->find($id)->jsonSerialize());
@@ -198,7 +199,7 @@ class MbseController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createInterface(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -234,7 +235,7 @@ class MbseController extends Controller {
         return new DataResponse($this->ifMapper->insert($iface)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateInterface(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -255,7 +256,7 @@ class MbseController extends Controller {
         return new DataResponse($this->ifMapper->update($iface)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyInterface(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

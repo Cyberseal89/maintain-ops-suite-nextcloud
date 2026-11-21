@@ -11,6 +11,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ComponentLibraryController extends Controller {
 
@@ -23,14 +24,14 @@ class ComponentLibraryController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $category = $this->request->getParam('category') ?: null;
         $items = $this->mapper->findAll($category);
         return new DataResponse(array_map(fn($i) => $i->jsonSerialize(), $items));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -39,7 +40,7 @@ class ComponentLibraryController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -66,7 +67,7 @@ class ComponentLibraryController extends Controller {
         return new DataResponse($this->mapper->insert($item)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -95,7 +96,7 @@ class ComponentLibraryController extends Controller {
         return new DataResponse($this->mapper->update($item)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

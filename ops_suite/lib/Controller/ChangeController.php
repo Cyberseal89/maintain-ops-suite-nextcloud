@@ -17,6 +17,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ChangeController extends Controller {
 
@@ -47,7 +48,7 @@ class ChangeController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $platformId  = $this->request->getParam('platform_id')  ? (int)$this->request->getParam('platform_id')  : null;
         $shopId      = $this->request->getParam('shop_id')      ? (int)$this->request->getParam('shop_id')      : null;
@@ -57,7 +58,7 @@ class ChangeController extends Controller {
         return new DataResponse(array_map(fn($r) => $r->jsonSerialize(), $rows));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $change = $this->mapper->find($id);
@@ -70,7 +71,7 @@ class ChangeController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -107,7 +108,7 @@ class ChangeController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -185,7 +186,7 @@ class ChangeController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -201,7 +202,7 @@ class ChangeController extends Controller {
 
     // ── Affected assets sub-resource ──────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addAsset(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -217,7 +218,7 @@ class ChangeController extends Controller {
         return new DataResponse($this->assetMapper->insert($ca)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateAsset(int $id, int $assetEntryId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -235,7 +236,7 @@ class ChangeController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function removeAsset(int $id, int $assetEntryId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

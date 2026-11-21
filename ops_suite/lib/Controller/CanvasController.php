@@ -17,6 +17,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class CanvasController extends Controller {
 
@@ -33,7 +34,7 @@ class CanvasController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $platformId  = $this->request->getParam('platform_id')  ? (int)$this->request->getParam('platform_id')  : null;
         $shopId      = $this->request->getParam('shop_id')       ? (int)$this->request->getParam('shop_id')       : null;
@@ -42,7 +43,7 @@ class CanvasController extends Controller {
         return new DataResponse(array_map(fn($c) => $c->jsonSerialize(), $canvases));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -51,7 +52,7 @@ class CanvasController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -76,7 +77,7 @@ class CanvasController extends Controller {
         return new DataResponse($this->mapper->insert($canvas)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -101,7 +102,7 @@ class CanvasController extends Controller {
         return new DataResponse($this->mapper->update($canvas)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -115,10 +116,10 @@ class CanvasController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/canvases/{id}/status — live status for all asset_ids on this canvas
      * Returns: { "asset_id": { sev: int|null, sev_count: int, loto: bool, overdue: bool } }
      */
+    #[NoAdminRequired]
     public function status(int $id): DataResponse {
         try {
             $canvas = $this->mapper->find($id);
@@ -181,11 +182,11 @@ class CanvasController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/canvases/{id}/publish
      * Creates or updates a MIL-STD drawing document in the Doc Registry
      * and stamps a revision on it. Clears revision_required on the canvas.
      */
+    #[NoAdminRequired]
     public function publish(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

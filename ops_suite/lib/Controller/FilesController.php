@@ -11,6 +11,8 @@ use OCP\Files\IRootFolder;
 use OCP\Files\FileInfo;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 
 class FilesController extends Controller {
     public const SOP_FOLDER  = 'PMS Procedures';
@@ -27,9 +29,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Returns info about the SOP folder, creating it if it doesn't exist.
      */
+    #[NoAdminRequired]
     public function sopFolder(): DataResponse {
         $uid = $this->userSession->getUser()?->getUID();
         if (!$uid) {
@@ -56,9 +58,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Lists files in a given path. Empty path returns user root listing.
      */
+    #[NoAdminRequired]
     public function listFolder(): DataResponse {
         $uid  = $this->userSession->getUser()?->getUID();
         $path = $this->request->getParam('path', '');
@@ -98,9 +100,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/files/ensure-folders — creates the standard Maintain Ops Suite folder structure.
      */
+    #[NoAdminRequired]
     public function ensureFolders(): DataResponse {
         $uid = $this->userSession->getUser()?->getUID();
         if (!$uid) {
@@ -145,9 +147,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Returns the direct Nextcloud Files URL to open a file in the viewer.
      */
+    #[NoAdminRequired]
     public function openUrl(): DataResponse {
         $path = $this->request->getParam('path', '');
         if (!$path) {
@@ -161,9 +163,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Gets TDP folder contents for an asset.
      */
+    #[NoAdminRequired]
     public function getTdpContents(): DataResponse {
         $uid       = $this->userSession->getUser()?->getUID();
         $assetId   = $this->request->getParam('asset_id');
@@ -206,9 +208,9 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Creates TDP folder structure for an asset.
      */
+    #[NoAdminRequired]
     public function createTdpFolder(): DataResponse {
         $uid      = $this->userSession->getUser()?->getUID();
         $assetId  = $this->request->getParam('asset_id');
@@ -253,10 +255,10 @@ class FilesController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
      * Serves a file inline (for PDF/image viewing in browser).
      */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function serveFile(): DataDownloadResponse {
         $uid  = $this->userSession->getUser()?->getUID();
         $path = $this->request->getParam('path', '');

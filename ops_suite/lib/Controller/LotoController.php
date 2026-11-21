@@ -15,6 +15,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class LotoController extends Controller {
 
@@ -33,7 +34,7 @@ class LotoController extends Controller {
 
     // ── Session endpoints ─────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $status      = $this->request->getParam('status')   ?: null;
         $assetId     = $this->request->getParam('asset_id') ? (int)$this->request->getParam('asset_id') : null;
@@ -45,7 +46,7 @@ class LotoController extends Controller {
         ));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $session = $this->mapper->find($id)->jsonSerialize();
@@ -70,7 +71,7 @@ class LotoController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -118,7 +119,7 @@ class LotoController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -153,7 +154,7 @@ class LotoController extends Controller {
         return new DataResponse($this->mapper->update($s)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function release(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -178,7 +179,7 @@ class LotoController extends Controller {
         return new DataResponse($this->mapper->update($s)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function verify(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -196,7 +197,7 @@ class LotoController extends Controller {
         return new DataResponse($this->mapper->update($s)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -214,7 +215,7 @@ class LotoController extends Controller {
 
     // ── Device inventory endpoints ────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexDevices(): DataResponse {
         $status     = $this->request->getParam('status')      ?: null;
         $deviceType = $this->request->getParam('device_type') ?: null;
@@ -224,7 +225,7 @@ class LotoController extends Controller {
         ));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showDevice(int $deviceId): DataResponse {
         try {
             return new DataResponse($this->deviceMapper->find($deviceId)->jsonSerialize());
@@ -233,7 +234,7 @@ class LotoController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createDevice(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -259,7 +260,7 @@ class LotoController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateDevice(int $deviceId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -279,7 +280,7 @@ class LotoController extends Controller {
         return new DataResponse($this->deviceMapper->update($dev)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyDevice(int $deviceId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

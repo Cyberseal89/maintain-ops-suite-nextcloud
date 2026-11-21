@@ -10,6 +10,9 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 
 class PageController extends Controller {
     public function __construct(
@@ -20,20 +23,22 @@ class PageController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function index(): TemplateResponse {
-        return new TemplateResponse('ops_suite', 'index');
+        return new TemplateResponse('ops_suite', 'index', [
+            'swUrl'       => $this->urlGenerator->linkToRoute('ops_suite.page.swJs'),
+            'manifestUrl' => $this->urlGenerator->linkToRoute('ops_suite.page.manifest'),
+            'appScope'    => $this->urlGenerator->linkTo('ops_suite', ''),
+        ]);
     }
 
     /**
      * Serve the service worker with correct scope header.
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    #[PublicPage]
     public function swJs(): Response {
         $swPath = __DIR__ . '/../../js/sw.js';
         $content = file_exists($swPath) ? file_get_contents($swPath) : '/* SW not found */';
@@ -52,10 +57,10 @@ class PageController extends Controller {
 
     /**
      * PWA Web App Manifest.
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    #[PublicPage]
     public function manifest(): JSONResponse {
         $base = rtrim($this->urlGenerator->linkTo('ops_suite', ''), '/') . '/';
         $abs  = $this->urlGenerator->getAbsoluteURL($base);
@@ -74,7 +79,7 @@ class PageController extends Controller {
         ]);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function manual(): \OCP\AppFramework\Http\DataResponse {
         $manualPath = __DIR__ . '/../../USER_MANUAL.md';
         if (!file_exists($manualPath)) {

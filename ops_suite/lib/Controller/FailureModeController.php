@@ -13,6 +13,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class FailureModeController extends Controller {
 
@@ -26,7 +27,7 @@ class FailureModeController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $category = $this->request->getParam('category') ?: null;
         $modes    = $this->mapper->findAll($category);
@@ -38,7 +39,7 @@ class FailureModeController extends Controller {
         }, $modes));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $m    = $this->mapper->find($id);
@@ -51,7 +52,7 @@ class FailureModeController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -72,7 +73,7 @@ class FailureModeController extends Controller {
         return new DataResponse($this->mapper->insert($mode)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -96,9 +97,9 @@ class FailureModeController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/failure-modes/seed — inserts missing default S5000F modes (idempotent by code).
      */
+    #[NoAdminRequired]
     public function seed(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -139,7 +140,7 @@ class FailureModeController extends Controller {
         ]);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

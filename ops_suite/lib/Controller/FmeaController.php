@@ -19,6 +19,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class FmeaController extends Controller {
 
@@ -38,7 +39,7 @@ class FmeaController extends Controller {
 
     // ── Worksheets ────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexWorksheets(): DataResponse {
         $canvasId = $this->request->getParam('canvas_id') ? (int)$this->request->getParam('canvas_id') : null;
         $assetId  = $this->request->getParam('asset_id')  ? (int)$this->request->getParam('asset_id')  : null;
@@ -53,7 +54,7 @@ class FmeaController extends Controller {
         return new DataResponse(array_map(fn($r) => $r->jsonSerialize(), $rows));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showWorksheet(int $id): DataResponse {
         try {
             $ws      = $this->wsMapper->find($id);
@@ -66,7 +67,8 @@ class FmeaController extends Controller {
         }
     }
 
-    /** @NoAdminRequired — find or create worksheet for a canvas node */
+    /** — find or create worksheet for a canvas node */
+    #[NoAdminRequired]
     public function findOrCreate(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -98,7 +100,7 @@ class FmeaController extends Controller {
         return new DataResponse($ws->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateWorksheet(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -116,7 +118,7 @@ class FmeaController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyWorksheet(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -132,13 +134,13 @@ class FmeaController extends Controller {
 
     // ── Entries ───────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexEntries(int $worksheetId): DataResponse {
         $entries = $this->entryMapper->findByWorksheet($worksheetId);
         return new DataResponse(array_map(fn($e) => $e->jsonSerialize(), $entries));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createEntry(int $worksheetId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -180,7 +182,7 @@ class FmeaController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateEntry(int $worksheetId, int $entryId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -230,7 +232,7 @@ class FmeaController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyEntry(int $worksheetId, int $entryId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -246,10 +248,10 @@ class FmeaController extends Controller {
     // ── Publish ───────────────────────────────────────────────────────
 
     /**
-     * @NoAdminRequired
      * POST /api/fmea/worksheets/{id}/publish
      * Publishes the FMEA worksheet as a controlled document in the Doc Registry.
      */
+    #[NoAdminRequired]
     public function publishWorksheet(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -328,8 +330,8 @@ class FmeaController extends Controller {
      * and creates skeleton FMEA entries for any fault not already present.
      * The engineer then fills in severity/occurrence/detectability values.
      *
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function syncFromDm(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

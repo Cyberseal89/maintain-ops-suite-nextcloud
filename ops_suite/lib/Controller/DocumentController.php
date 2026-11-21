@@ -18,6 +18,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class DocumentController extends Controller {
     public function __construct(
@@ -35,7 +36,7 @@ class DocumentController extends Controller {
 
     // ── Documents ─────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $assetId         = $this->request->getParam('asset_id')         ? (int)$this->request->getParam('asset_id')         : null;
         $modernizationId = $this->request->getParam('modernization_id') ? (int)$this->request->getParam('modernization_id') : null;
@@ -49,7 +50,7 @@ class DocumentController extends Controller {
         return new DataResponse(array_map(fn($d) => $d->jsonSerialize(), $docs));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $doc  = $this->mapper->find($id);
@@ -64,7 +65,7 @@ class DocumentController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -111,7 +112,7 @@ class DocumentController extends Controller {
         return new DataResponse($this->mapper->insert($doc)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -154,7 +155,7 @@ class DocumentController extends Controller {
         return new DataResponse($this->mapper->update($doc)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -171,13 +172,13 @@ class DocumentController extends Controller {
 
     // ── Revisions ─────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function getRevisions(int $id): DataResponse {
         $revs = $this->revMapper->findForDocument($id);
         return new DataResponse(array_map(fn($r) => $r->jsonSerialize(), $revs));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addRevision(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -210,7 +211,7 @@ class DocumentController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateRevision(int $id, int $revId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -228,7 +229,7 @@ class DocumentController extends Controller {
         return new DataResponse($this->revMapper->update($rev)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function deleteRevision(int $id, int $revId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -243,12 +244,12 @@ class DocumentController extends Controller {
 
     // ── DM Steps ──────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function getSteps(int $id): DataResponse {
         return new DataResponse(array_map(fn($s) => $s->jsonSerialize(), $this->stepMapper->findByDocument($id)));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function saveSteps(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -280,12 +281,12 @@ class DocumentController extends Controller {
 
     // ── Publication DM management ─────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function listPubDms(int $id): DataResponse {
         return new DataResponse($this->enrichPubDms($id));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addPubDm(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -311,7 +312,7 @@ class DocumentController extends Controller {
         return new DataResponse($this->pubDmMapper->insert($pdm)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updatePubDm(int $id, int $dmId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -329,7 +330,7 @@ class DocumentController extends Controller {
         return new DataResponse($this->pubDmMapper->update($pdm)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function removePubDm(int $id, int $dmId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -346,7 +347,7 @@ class DocumentController extends Controller {
      * POST /api/documents/{id}/pub-dms/reorder
      * Body: { dms: [{id, chapter, section, sequence, chapter_title}] }
      */
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function reorderPubDms(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -370,7 +371,7 @@ class DocumentController extends Controller {
      * POST /api/documents/{id}/release
      * Advances publication issue number and clears re_issue_required.
      */
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function releasePub(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

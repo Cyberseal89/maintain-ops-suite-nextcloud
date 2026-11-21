@@ -14,6 +14,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ProcedureController extends Controller {
     public function __construct(
@@ -27,7 +28,7 @@ class ProcedureController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $assetId     = $this->request->getParam('asset_id');
         $overdueOnly = $this->request->getParam('overdue') === '1';
@@ -38,7 +39,7 @@ class ProcedureController extends Controller {
         return new DataResponse(array_map(fn($p) => $p->jsonSerialize(), $procs));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -47,7 +48,7 @@ class ProcedureController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -100,7 +101,7 @@ class ProcedureController extends Controller {
         return new DataResponse($this->mapper->insert($proc)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -157,7 +158,7 @@ class ProcedureController extends Controller {
         return new DataResponse($this->mapper->update($proc)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function complete(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -250,7 +251,7 @@ class ProcedureController extends Controller {
         return new DataResponse($result);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

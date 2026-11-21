@@ -15,6 +15,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class AssetController extends Controller {
     public function __construct(
@@ -30,7 +31,7 @@ class AssetController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $type        = $this->request->getParam('type')     ?: null;
         $status      = $this->request->getParam('status')   ?: null;
@@ -49,7 +50,7 @@ class AssetController extends Controller {
         }, $assets));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $asset = $this->mapper->find($id);
@@ -63,9 +64,9 @@ class AssetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Idempotent: if local_uuid already exists, return the existing record (SYNC-006).
      */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -155,7 +156,7 @@ class AssetController extends Controller {
         return new DataResponse($inserted->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -219,7 +220,7 @@ class AssetController extends Controller {
         return new DataResponse($updated->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -233,9 +234,9 @@ class AssetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/assets/{id}/readiness
      */
+    #[NoAdminRequired]
     public function readiness(int $id): DataResponse {
         try {
             $this->mapper->find($id); // ensure asset exists
@@ -257,9 +258,9 @@ class AssetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * PUT /api/assets/{id}/criticality
      */
+    #[NoAdminRequired]
     public function setCriticality(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

@@ -13,6 +13,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ImportController extends Controller {
 
@@ -28,9 +29,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/imports — list recent import jobs for current user
      */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $uid  = $this->userSession->getUser()?->getUID() ?? '';
         $jobs = $this->jobMapper->findRecent($uid);
@@ -38,9 +39,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/imports/{id}
      */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->jobMapper->find($id)->jsonSerialize());
@@ -50,10 +51,10 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/imports — create job from Nextcloud file path
      * Body: { file_path, file_format, import_type, platform_id? }
      */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -98,10 +99,10 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * PUT /api/imports/{id}/map — save column mapping and run validation
      * Body: { column_map: { sourceHeader: targetField } }
      */
+    #[NoAdminRequired]
     public function map(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -135,9 +136,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * POST /api/imports/{id}/execute — run the import
      */
+    #[NoAdminRequired]
     public function execute(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -165,9 +166,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * DELETE /api/imports/{id}
      */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -181,9 +182,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/imports/fields?type=assets|deficiencies — target fields for mapping UI
      */
+    #[NoAdminRequired]
     public function fields(): DataResponse {
         $type     = $this->request->getParam('type', 'assets');
         $baseType = explode('/', $type, 2)[0];
@@ -194,9 +195,9 @@ class ImportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/imports/profiles — available import profiles/presets
      */
+    #[NoAdminRequired]
     public function profiles(): DataResponse {
         return new DataResponse([
             [

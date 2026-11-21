@@ -29,11 +29,11 @@ class AssetModelMapper extends QBMapper {
         return $this->findEntities($qb);
     }
 
-    /** @return AssetModel[] Find models via document registry (cross-asset type sharing) */
+    /** @return AssetModel[] Find models for an asset, optionally shared via linked document */
     public function findForAssetViaDoc(int $assetId): array {
         $qb = $this->db->getQueryBuilder();
         $qb->select('m.*')->from($this->tableName, 'm')
-           ->innerJoin('m', 'ops_documents', 'd', $qb->expr()->eq('m.document_id', 'd.id'))
+           ->leftJoin('m', 'ops_documents', 'd', $qb->expr()->eq('m.document_id', 'd.id'))
            ->where($qb->expr()->orX(
                $qb->expr()->eq('m.asset_id', $qb->createNamedParameter($assetId, IQueryBuilder::PARAM_INT)),
                $qb->expr()->eq('d.asset_id', $qb->createNamedParameter($assetId, IQueryBuilder::PARAM_INT))

@@ -14,6 +14,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ModelController extends Controller {
 
@@ -30,7 +31,7 @@ class ModelController extends Controller {
 
     // ── 3D Model endpoints ────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(int $assetId): DataResponse {
         $models = $this->modelMapper->findForAssetViaDoc($assetId);
         return new DataResponse(array_map(fn($m) => array_merge(
@@ -39,7 +40,7 @@ class ModelController extends Controller {
         ), $models));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $assetId, int $modelId): DataResponse {
         try {
             $m = $this->modelMapper->find($modelId);
@@ -51,7 +52,7 @@ class ModelController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(int $assetId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -68,7 +69,7 @@ class ModelController extends Controller {
         $isGltf = in_array($format, ['GLTF', 'GLB']);
 
         $m = new AssetModel();
-        $m->setDocumentId(isset($d['document_id']) && $d['document_id'] ? (int)$d['document_id'] : 0);
+        $m->setDocumentId(isset($d['document_id']) && $d['document_id'] ? (int)$d['document_id'] : null);
         $m->setAssetId($assetId);
         $m->setSourceFormat($format);
         $m->setSourceFilePath($d['source_file_path']);
@@ -84,7 +85,7 @@ class ModelController extends Controller {
         return new DataResponse($this->modelMapper->insert($m)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $assetId, int $modelId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -102,7 +103,7 @@ class ModelController extends Controller {
         return new DataResponse($this->modelMapper->update($m)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $assetId, int $modelId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -117,7 +118,7 @@ class ModelController extends Controller {
 
     // ── Hotspot endpoints ─────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addHotspot(int $assetId, int $modelId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -140,7 +141,7 @@ class ModelController extends Controller {
         return new DataResponse($this->hotspotMapper->insert($h)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateHotspot(int $assetId, int $modelId, int $hotspotId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -161,7 +162,7 @@ class ModelController extends Controller {
         return new DataResponse($this->hotspotMapper->update($h)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function deleteHotspot(int $assetId, int $modelId, int $hotspotId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

@@ -19,6 +19,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class RcmController extends Controller {
 
@@ -36,7 +37,7 @@ class RcmController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $worksheetId  = $this->request->getParam('worksheet_id')   ? (int)$this->request->getParam('worksheet_id')   : null;
         $fmeaEntryId  = $this->request->getParam('fmea_entry_id')  ? (int)$this->request->getParam('fmea_entry_id')  : null;
@@ -52,7 +53,7 @@ class RcmController extends Controller {
         return new DataResponse([]);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -61,7 +62,7 @@ class RcmController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function upsert(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -105,7 +106,7 @@ class RcmController extends Controller {
         return new DataResponse($result->jsonSerialize(), $status);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -123,8 +124,8 @@ class RcmController extends Controller {
      * Safe to call multiple times — if linked_procedure_id already exists, returns
      * the existing record IDs without creating duplicates.
      *
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function generatePm(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

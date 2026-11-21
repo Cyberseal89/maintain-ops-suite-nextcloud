@@ -15,6 +15,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class MmbpBudgetController extends Controller {
     public function __construct(
@@ -30,9 +31,9 @@ class MmbpBudgetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/budget/summary — aggregate funded/UFR costs from deficiencies, supply requests, modernizations
      */
+    #[NoAdminRequired]
     public function summary(): DataResponse {
         $platformId = $this->request->getParam('platform_id') ? (int)$this->request->getParam('platform_id') : null;
         $fiscalYear = $this->request->getParam('fiscal_year') ? (int)$this->request->getParam('fiscal_year') : null;
@@ -134,9 +135,9 @@ class MmbpBudgetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/budget/drilldown — individual records for a budget cell
      */
+    #[NoAdminRequired]
     public function drilldown(): DataResponse {
         $platformId  = $this->request->getParam('platform_id')  ? (int)$this->request->getParam('platform_id')  : null;
         $shopId      = $this->request->getParam('shop_id')      ? (int)$this->request->getParam('shop_id')      : null;
@@ -203,9 +204,9 @@ class MmbpBudgetController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/budget/ufr-export — returns all UFR-tagged records for export
      */
+    #[NoAdminRequired]
     public function ufrExport(): DataResponse {
         $platformId = $this->request->getParam('platform_id') ? (int)$this->request->getParam('platform_id') : null;
         $fiscalYear = $this->request->getParam('fiscal_year') ? (int)$this->request->getParam('fiscal_year') : null;
@@ -263,7 +264,7 @@ class MmbpBudgetController extends Controller {
         return new DataResponse($result);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $platformId  = $this->request->getParam('platform_id')  ? (int)$this->request->getParam('platform_id')  : null;
         $shopId      = $this->request->getParam('shop_id')      ? (int)$this->request->getParam('shop_id')      : null;
@@ -273,7 +274,7 @@ class MmbpBudgetController extends Controller {
         return new DataResponse(array_map(fn($r) => $r->jsonSerialize(), $rows));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -282,7 +283,7 @@ class MmbpBudgetController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -306,7 +307,7 @@ class MmbpBudgetController extends Controller {
         return new DataResponse($created->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -331,7 +332,7 @@ class MmbpBudgetController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -347,13 +348,13 @@ class MmbpBudgetController extends Controller {
 
     // ── Budget line items ─────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexLines(int $id): DataResponse {
         $lines = $this->lineMapper->findByBudget($id);
         return new DataResponse(array_map(fn($l) => $l->jsonSerialize(), $lines));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createLine(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -375,7 +376,7 @@ class MmbpBudgetController extends Controller {
         return new DataResponse($this->lineMapper->insert($line)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateLine(int $id, int $lineId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -398,7 +399,7 @@ class MmbpBudgetController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyLine(int $id, int $lineId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

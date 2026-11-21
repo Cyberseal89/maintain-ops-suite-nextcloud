@@ -19,6 +19,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class WorkPackageController extends Controller {
 
@@ -49,7 +50,7 @@ class WorkPackageController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $status = $this->request->getParam('status') ?: null;
         $platformParam = $this->request->getParam('platform_ids', '');
@@ -68,7 +69,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($result);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $pkg    = $this->mapper->find($id);
@@ -85,7 +86,7 @@ class WorkPackageController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -116,7 +117,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($this->mapper->insert($pkg)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -152,7 +153,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($this->mapper->update($pkg)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -169,7 +170,7 @@ class WorkPackageController extends Controller {
 
     // ── Items ─────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addItem(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -197,7 +198,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($this->itemMapper->insert($item)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function removeItem(int $id, int $itemId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -212,13 +213,13 @@ class WorkPackageController extends Controller {
 
     // ── Vendor Quotes ─────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexQuotes(int $id): DataResponse {
         $quotes = $this->quoteMapper->findForPackage($id);
         return new DataResponse(array_map(fn($q) => $q->jsonSerialize(), $quotes));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createQuote(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -241,7 +242,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($this->quoteMapper->insert($quote)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateQuote(int $id, int $quoteId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -262,7 +263,7 @@ class WorkPackageController extends Controller {
         return new DataResponse($this->quoteMapper->update($quote)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyQuote(int $id, int $quoteId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -277,7 +278,7 @@ class WorkPackageController extends Controller {
 
     // ── Award ─────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function award(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

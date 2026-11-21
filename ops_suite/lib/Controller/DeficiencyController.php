@@ -16,6 +16,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class DeficiencyController extends Controller {
     public function __construct(
@@ -31,7 +32,7 @@ class DeficiencyController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $severity   = $this->request->getParam('severity');
         $status     = $this->request->getParam('status');
@@ -51,7 +52,7 @@ class DeficiencyController extends Controller {
         return new DataResponse(array_map(fn($d) => $d->jsonSerialize(), $defs));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $def     = $this->mapper->find($id);
@@ -67,7 +68,7 @@ class DeficiencyController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         $uid  = $this->userSession->getUser()?->getUID() ?? '';
         $data = $this->request->getParams();
@@ -111,7 +112,7 @@ class DeficiencyController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         try {
             $def = $this->mapper->find($id);
@@ -167,7 +168,7 @@ class DeficiencyController extends Controller {
         return new DataResponse($updated->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         try {
             $this->mapper->delete($this->mapper->find($id));

@@ -17,7 +17,7 @@ class Version2260Date20260621000000 extends SimpleMigrationStep {
 
             // Allow catalog_id to be NULL for ad-hoc / custom requests
             if ($t->hasColumn('catalog_id')) {
-                $t->changeColumn('catalog_id', ['notnull' => false, 'default' => null]);
+                $t->getColumn('catalog_id')->setNotnull(false)->setDefault(null);
             }
 
             // Custom request description for unlisted software

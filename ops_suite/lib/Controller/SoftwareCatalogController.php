@@ -14,6 +14,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 
 class SoftwareCatalogController extends Controller {
     public function __construct(
@@ -28,19 +30,15 @@ class SoftwareCatalogController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function catalogIndex(): DataResponse {
         $items = $this->catalogMapper->findAll();
         return new DataResponse(array_map(fn($i) => $i->jsonSerialize(), $items));
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function catalogCreate(): DataResponse {
         $now  = date('Y-m-d H:i:s');
         $data = $this->request->getParams();
@@ -63,10 +61,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function catalogUpdate(int $id): DataResponse {
         $item = $this->catalogMapper->findById($id);
         $data = $this->request->getParams();
@@ -83,10 +79,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($updated->jsonSerialize());
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function catalogDelete(int $id): DataResponse {
         $item = $this->catalogMapper->findById($id);
         $this->catalogMapper->delete($item);
@@ -95,10 +89,8 @@ class SoftwareCatalogController extends Controller {
 
     // ── Requests ──────────────────────────────────────────────
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function requestIndex(): DataResponse {
         $status = $this->request->getParam('status');
         $nodeId = $this->request->getParam('node_id');
@@ -127,10 +119,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($out);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function requestCreate(): DataResponse {
         $now  = date('Y-m-d H:i:s');
         $uid  = $this->userSession->getUser()?->getUID() ?? '';
@@ -193,10 +183,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($row, Http::STATUS_CREATED);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function requestApprove(int $id): DataResponse {
         $now = date('Y-m-d H:i:s');
         $uid = $this->userSession->getUser()?->getUID() ?? '';
@@ -217,10 +205,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($updated->jsonSerialize());
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function requestReject(int $id): DataResponse {
         $now   = date('Y-m-d H:i:s');
         $uid   = $this->userSession->getUser()?->getUID() ?? '';
@@ -243,10 +229,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($updated->jsonSerialize());
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function customRequestCreate(): DataResponse {
         $now  = date('Y-m-d H:i:s');
         $uid  = $this->userSession->getUser()?->getUID() ?? '';
@@ -307,10 +291,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse($row, Http::STATUS_CREATED);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function packageSearch(): DataResponse {
         $q = trim($this->request->getParam('q', ''));
         if (strlen($q) < 2) return new DataResponse([]);
@@ -350,10 +332,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse(array_slice($results, 0, 12));
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function repologyCheck(): DataResponse {
         $pkg = trim($this->request->getParam('pkg', ''));
         if ($pkg === '' || !preg_match('/^[a-z0-9][a-z0-9+\-.]+$/i', $pkg)) {
@@ -385,10 +365,8 @@ class SoftwareCatalogController extends Controller {
         return new DataResponse(['found' => $found]);
     }
 
-    /**
-     * @NoAdminRequired
-     * @NoCSRFRequired
-     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
     public function requestConfirm(int $id): DataResponse {
         $now    = date('Y-m-d H:i:s');
         $data   = $this->request->getParams();

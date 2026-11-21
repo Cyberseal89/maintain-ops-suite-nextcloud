@@ -17,6 +17,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class SupplyController extends Controller {
     public function __construct(
@@ -34,7 +35,7 @@ class SupplyController extends Controller {
 
     // ── Supply Requests ───────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexRequests(): DataResponse {
         $status   = $this->request->getParam('status')   ?: null;
         $priority = $this->request->getParam('priority') ?: null;
@@ -56,7 +57,7 @@ class SupplyController extends Controller {
         return new DataResponse($result);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showRequest(int $id): DataResponse {
         try {
             $req   = $this->mapper->find($id);
@@ -70,7 +71,7 @@ class SupplyController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createRequest(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -98,7 +99,7 @@ class SupplyController extends Controller {
         return new DataResponse($this->mapper->insert($req)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateRequest(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -136,7 +137,7 @@ class SupplyController extends Controller {
         return new DataResponse($this->mapper->update($req)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyRequest(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -150,7 +151,7 @@ class SupplyController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addRequestItem(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -174,7 +175,7 @@ class SupplyController extends Controller {
         return new DataResponse($this->itemMapper->insert($item)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateRequestItem(int $id, int $itemId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -195,7 +196,7 @@ class SupplyController extends Controller {
         return new DataResponse($this->itemMapper->update($item)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function deleteRequestItem(int $id, int $itemId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -210,7 +211,7 @@ class SupplyController extends Controller {
 
     // ── Inventory ─────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexInventory(): DataResponse {
         $category    = $this->request->getParam('category') ?: null;
         $belowReorder = (bool)$this->request->getParam('below_reorder');
@@ -220,7 +221,7 @@ class SupplyController extends Controller {
         return new DataResponse(array_map(fn($i) => $i->jsonSerialize(), $items));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showInventory(int $id): DataResponse {
         try {
             $item = $this->invMapper->find($id);
@@ -232,7 +233,7 @@ class SupplyController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createInventory(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -274,7 +275,7 @@ class SupplyController extends Controller {
         return new DataResponse($created->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateInventory(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -295,7 +296,7 @@ class SupplyController extends Controller {
         return new DataResponse($this->invMapper->update($item)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function transactInventory(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

@@ -7,6 +7,7 @@ use OCA\OpsSuite\Db\DeficiencyMapper;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 class DashboardController extends Controller {
     public function __construct(
         string          $appName,
@@ -17,7 +18,7 @@ class DashboardController extends Controller {
     ) {
         parent::__construct($appName, $request);
     }
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function stats(): DataResponse {
         // Optional platform filter — comma-separated platform IDs
         $platformParam = $this->request->getParam('platform_ids', '');
@@ -44,7 +45,7 @@ class DashboardController extends Controller {
             'critical_defs' => array_map(fn($d) => $d->jsonSerialize(), $criticalDefs),
         ]);
     }
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function myStats(): DataResponse {
         $uid = trim($this->request->getParam('uid') ?: '');
         return new DataResponse([

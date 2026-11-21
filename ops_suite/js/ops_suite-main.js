@@ -1951,7 +1951,7 @@ function showAddModelForm(assetId, onDone) {
   var pickBtn = btn('ops-btn-sm', '📂 Browse', () => {
     showFileBrowser(path => { fileInp.value = path; }, {
       title: '🧊 Select 3D Model File',
-      allowTypes: ['gltf','glb','step','stp','obj','fbx'],
+      allowTypes: ['gltf','glb','step','stp','obj','fbx','stl','sldprt'],
     });
   });
   var fpRow = div(''); fpRow.style.cssText = 'display:flex;gap:8px;';
@@ -2001,148 +2001,145 @@ function showAddHotspotForm(assetId, model, onDone) {
 
 function open3DViewer(model, asset) {
   var filePath = model.gltf_file_path || model.source_file_path;
-  var fileUrl  = '/apps/ops_suite/api/files/serve?path='+encodeURIComponent(filePath);
-  var hotspots = model.hotspots || [];
-  var title    = (model.description || 'Model #'+model.id) + (asset ? ' — '+asset.name : '');
+  var fileUrl  = '/remote.php/dav/files/'+encodeURIComponent(_currentUser)+filePath;
+  var hotspots = (model.hotspots || []).map(function(h) {
+    return {x:h.position_x, y:h.position_y, z:h.position_z, label:h.label, color:h.hotspot_color||'#38bdf8', notes:h.notes||''};
+  });
+  var title = (model.description || 'Model #'+model.id) + (asset ? ' — '+asset.name : '');
 
-  var hotspotsJson = JSON.stringify(hotspots.map(h => ({
-    x: h.position_x, y: h.position_y, z: h.position_z,
-    label: h.label, color: h.hotspot_color||'#38bdf8', notes: h.notes||''
-  })));
+  // Build overlay in the current document so strict-dynamic CSP nonce applies
+  var overlay = el('div', {style:'position:fixed;top:0;left:0;width:100%;height:100%;background:#0f172a;z-index:99999999;display:flex;flex-direction:column;'});
 
-  var html = `<!DOCTYPE html><html><head>
-<meta charset="utf-8"><title>${title}</title>
-<style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:#0f172a;color:#e2e8f0;font-family:Arial,sans-serif;overflow:hidden;height:100vh;}
-  #canvas-wrap{width:100%;height:calc(100vh - 48px);}
-  #toolbar{height:48px;background:#1e2540;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #2e3650;}
-  .title{font-size:14px;font-weight:700;flex:1;}
-  .tbtn{padding:6px 14px;border-radius:6px;border:1px solid #3e4a65;background:#2d3548;color:#cbd5e1;font-size:12px;cursor:pointer;}
-  .tbtn:hover{background:#374160;}
-  #hotspot-panel{position:absolute;top:60px;right:12px;background:rgba(30,37,64,0.95);border:1px solid #3e4a65;border-radius:8px;padding:12px;width:220px;font-size:12px;display:none;}
-  #hotspot-panel h4{color:#38bdf8;margin-bottom:8px;}
-  .hs-item{padding:6px 0;border-bottom:1px solid #2e3650;cursor:pointer;}
-  .hs-item:hover{color:#38bdf8;}
-  .hs-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;}
-  #loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#64748b;}
-</style>
-<script src="https://cdn.jsdelivr.net/npm/three@0.163.0/build/three.min.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.163.0/examples/js/loaders/GLTFLoader.js"><\/script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.163.0/examples/js/controls/OrbitControls.js"><\/script>
-</head><body>
-<div id="toolbar">
-  <span class="title">🧊 ${title}</span>
-  <button class="tbtn" onclick="resetCamera()">⟳ Reset</button>
-  <button class="tbtn" onclick="toggleHotspots()">📍 Hotspots (${hotspots.length})</button>
-  <button class="tbtn" onclick="document.getElementById('canvas-wrap').requestFullscreen?.()">⛶ Fullscreen</button>
-  <button class="tbtn" onclick="window.close()">✕ Close</button>
-</div>
-<div id="canvas-wrap"></div>
-<div id="loading">⏳ Loading model…</div>
-<div id="hotspot-panel">
-  <h4>📍 Hotspots</h4>
-  <div id="hs-list"></div>
-</div>
-<script>
-var HOTSPOTS = ${hotspotsJson};
-var scene, camera, renderer, controls, model;
+  var toolbar = el('div', {style:'height:48px;background:#1e2540;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid #2e3650;flex-shrink:0;'});
+  toolbar.appendChild(el('span', {text:'🧊 '+title, style:'font-size:14px;font-weight:700;color:#e2e8f0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'}));
 
-function init() {
-  var wrap = document.getElementById('canvas-wrap');
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0f172a);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-  var dLight = new THREE.DirectionalLight(0xffffff, 1);
-  dLight.position.set(5,10,7);
-  scene.add(dLight);
+  var btnReset = el('button', {text:'⟳ Reset', style:'padding:5px 12px;border-radius:6px;border:1px solid #3e4a65;background:#2d3548;color:#cbd5e1;font-size:12px;cursor:pointer;'});
+  var btnHs    = el('button', {text:'📍 Hotspots ('+hotspots.length+')', style:'padding:5px 12px;border-radius:6px;border:1px solid #3e4a65;background:#2d3548;color:#cbd5e1;font-size:12px;cursor:pointer;'});
+  var btnFs    = el('button', {text:'⛶ Fullscreen', style:'padding:5px 12px;border-radius:6px;border:1px solid #3e4a65;background:#2d3548;color:#cbd5e1;font-size:12px;cursor:pointer;'});
+  var btnClose = el('button', {text:'✕ Close', style:'padding:5px 12px;border-radius:6px;border:1px solid #3e4a65;background:#2d3548;color:#cbd5e1;font-size:12px;cursor:pointer;'});
+  toolbar.appendChild(btnReset); toolbar.appendChild(btnHs); toolbar.appendChild(btnFs); toolbar.appendChild(btnClose);
 
-  camera = new THREE.PerspectiveCamera(60, wrap.clientWidth/wrap.clientHeight, 0.01, 1000);
-  camera.position.set(0, 1, 3);
+  var canvasWrap = el('div', {style:'flex:1;position:relative;overflow:hidden;'});
+  var loadingEl  = el('div', {text:'⏳ Loading model…', style:'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#64748b;font-size:14px;font-family:Arial,sans-serif;'});
+  canvasWrap.appendChild(loadingEl);
 
-  renderer = new THREE.WebGLRenderer({antialias:true});
-  renderer.setPixelRatio(window.devicePixelRatio);
-  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  wrap.appendChild(renderer.domElement);
+  var hsPanel = el('div', {style:'position:absolute;top:12px;right:12px;background:rgba(30,37,64,0.95);border:1px solid #3e4a65;border-radius:8px;padding:12px;width:220px;font-size:12px;display:none;font-family:Arial,sans-serif;color:#e2e8f0;'});
+  hsPanel.appendChild(el('div', {text:'📍 Hotspots', style:'color:#38bdf8;font-weight:700;margin-bottom:8px;'}));
+  var hsList = el('div');
+  hsPanel.appendChild(hsList);
+  canvasWrap.appendChild(hsPanel);
 
-  controls = new THREE.OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
+  overlay.appendChild(toolbar);
+  overlay.appendChild(canvasWrap);
+  document.body.appendChild(overlay);
 
-  var loader = new THREE.GLTFLoader();
-  loader.load('${fileUrl}', function(gltf) {
-    model = gltf.scene;
-    // Auto-center and scale
-    var box = new THREE.Box3().setFromObject(model);
-    var center = box.getCenter(new THREE.Vector3());
-    var size = box.getSize(new THREE.Vector3());
-    var maxDim = Math.max(size.x, size.y, size.z);
-    var scale = 2 / maxDim;
-    model.scale.setScalar(scale);
-    model.position.sub(center.multiplyScalar(scale));
-    scene.add(model);
-    document.getElementById('loading').style.display='none';
+  var scene3d, camera3d, renderer3d, controls3d;
 
-    // Place hotspot markers
-    HOTSPOTS.forEach(function(h) {
-      var geo = new THREE.SphereGeometry(0.04,12,12);
-      var mat = new THREE.MeshBasicMaterial({color: new THREE.Color(h.color), opacity:0.9, transparent:true});
-      var sphere = new THREE.Mesh(geo, mat);
-      sphere.position.set(h.x*scale-center.x*scale, h.y*scale-center.y*scale, h.z*scale-center.z*scale);
-      sphere.userData = h;
-      scene.add(sphere);
-    });
+  function resetCamera() {
+    if (!camera3d || !controls3d) return;
+    camera3d.position.set(0,1,3);
+    controls3d.target.set(0,0,0);
+    controls3d.update();
+  }
 
-    // Populate hotspot panel
-    var list = document.getElementById('hs-list');
-    HOTSPOTS.forEach(function(h) {
-      var item = document.createElement('div');
-      item.className = 'hs-item';
-      item.innerHTML = '<span class="hs-dot" style="background:'+h.color+'"></span>'+h.label+(h.notes?'<div style="color:#94a3b8;font-size:11px;margin-top:2px;">'+h.notes+'</div>':'');
-      list.appendChild(item);
-    });
-
-    resetCamera();
-    controls.target.set(0,0,0);
-    controls.update();
-  }, undefined, function(err) {
-    document.getElementById('loading').textContent = '⚠ Failed to load model. Check that the file is a valid GLTF/GLB.';
+  btnReset.addEventListener('click', resetCamera);
+  btnHs.addEventListener('click', function() { hsPanel.style.display = hsPanel.style.display==='none'?'block':'none'; });
+  btnFs.addEventListener('click', function() { if (canvasWrap.requestFullscreen) canvasWrap.requestFullscreen(); });
+  btnClose.addEventListener('click', function() {
+    if (renderer3d) renderer3d.dispose();
+    overlay.remove();
   });
 
-  window.addEventListener('resize', function() {
-    camera.aspect = wrap.clientWidth/wrap.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
-  });
+  function initViewer() {
+    var THREE = window.THREE;
+    scene3d = new THREE.Scene();
+    scene3d.background = new THREE.Color(0x0f172a);
+    scene3d.add(new THREE.AmbientLight(0xffffff, 0.8));
+    var dLight = new THREE.DirectionalLight(0xffffff, 1);
+    dLight.position.set(5,10,7);
+    scene3d.add(dLight);
 
-  animate();
-}
+    var w = canvasWrap.clientWidth, h = canvasWrap.clientHeight;
+    camera3d = new THREE.PerspectiveCamera(60, w/h, 0.01, 1000);
+    camera3d.position.set(0,1,3);
 
-function animate() {
-  requestAnimationFrame(animate);
-  controls.update();
-  renderer.render(scene, camera);
-}
+    renderer3d = new THREE.WebGLRenderer({antialias:true});
+    renderer3d.setPixelRatio(window.devicePixelRatio);
+    renderer3d.setSize(w, h);
+    canvasWrap.appendChild(renderer3d.domElement);
 
-function resetCamera() {
-  camera.position.set(0,1,3);
-  controls.target.set(0,0,0);
-  controls.update();
-}
+    controls3d = new THREE.OrbitControls(camera3d, renderer3d.domElement);
+    controls3d.enableDamping = true;
+    controls3d.dampingFactor = 0.05;
 
-function toggleHotspots() {
-  var p = document.getElementById('hotspot-panel');
-  p.style.display = p.style.display==='none' ? 'block' : 'none';
-}
+    var loader = new THREE.GLTFLoader();
+    loader.load(fileUrl, function(gltf) {
+      var mdl = gltf.scene;
+      var box = new THREE.Box3().setFromObject(mdl);
+      var center = box.getCenter(new THREE.Vector3());
+      var size   = box.getSize(new THREE.Vector3());
+      var scale  = 2 / Math.max(size.x, size.y, size.z);
+      mdl.scale.setScalar(scale);
+      mdl.position.sub(center.multiplyScalar(scale));
+      scene3d.add(mdl);
+      loadingEl.style.display = 'none';
 
-init();
-<\/script>
-</body></html>`;
+      hotspots.forEach(function(h) {
+        var geo  = new THREE.SphereGeometry(0.04,12,12);
+        var mat  = new THREE.MeshBasicMaterial({color:new THREE.Color(h.color), opacity:0.9, transparent:true});
+        var sp   = new THREE.Mesh(geo, mat);
+        sp.position.set(h.x*scale-center.x*scale, h.y*scale-center.y*scale, h.z*scale-center.z*scale);
+        scene3d.add(sp);
 
-  var w = window.open('', '_blank', 'width=1100,height=750');
-  w.document.write(html);
-  w.document.close();
+        var item = el('div', {style:'padding:6px 0;border-bottom:1px solid #2e3650;cursor:pointer;'});
+        var dot  = el('span', {style:'width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;background:'+h.color+';'});
+        item.appendChild(dot);
+        item.appendChild(document.createTextNode(h.label));
+        if (h.notes) item.appendChild(el('div', {text:h.notes, style:'color:#94a3b8;font-size:11px;margin-top:2px;'}));
+        hsList.appendChild(item);
+      });
+
+      resetCamera();
+      controls3d.update();
+    }, undefined, function() {
+      loadingEl.textContent = '⚠ Failed to load model. Check that the file is a valid GLTF/GLB.';
+    });
+
+    window.addEventListener('resize', function() {
+      var rw = canvasWrap.clientWidth, rh = canvasWrap.clientHeight;
+      camera3d.aspect = rw/rh;
+      camera3d.updateProjectionMatrix();
+      renderer3d.setSize(rw, rh);
+    });
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      controls3d.update();
+      renderer3d.render(scene3d, camera3d);
+    })();
+  }
+
+  // Load Three.js scripts dynamically — trusted by strict-dynamic CSP
+  function loadScript(src, cb) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = cb;
+    s.onerror = function() { loadingEl.textContent = '⚠ Failed to load 3D libraries. Check network connectivity.'; };
+    document.head.appendChild(s);
+  }
+
+  var base = '/custom_apps/ops_suite/js/vendor/';
+  if (window.THREE && window.THREE.GLTFLoader && window.THREE.OrbitControls) {
+    initViewer();
+  } else {
+    loadScript(base+'three.min.js', function() {
+      loadScript(base+'GLTFLoader.js', function() {
+        loadScript(base+'OrbitControls.js', function() {
+          initViewer();
+        });
+      });
+    });
+  }
 }
 
 function sopLink(path) {
@@ -5454,7 +5451,7 @@ async function viewDefDetail(id) {
   hdr.appendChild(editBtn);
 
   var stSel=sel([['open','Open'],['in_work','In Work'],['waiting_parts','Waiting Parts'],
-    ['waiting_approval','Waiting Approval'],['scheduled','Scheduled'],['closed','Closed'],['cancelled','Cancelled']], def.status);
+    ['waiting_approval','Waiting Approval'],['scheduled','Scheduled'],['cancelled','Cancelled']], def.status);
   stSel.style.cssText='width:190px;margin-left:8px';
   stSel.onchange=async()=>{ await API.deficiencies.update(id,{status:stSel.value}); viewDefDetail(id); };
   hdr.appendChild(stSel);

@@ -12,6 +12,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class PlatformController extends Controller {
     public function __construct(
@@ -24,7 +25,7 @@ class PlatformController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $user = $this->userSession->getUser();
         $uid  = $user ? $user->getUID() : '';
@@ -37,7 +38,7 @@ class PlatformController extends Controller {
         return new DataResponse(array_map(fn($p) => $p->jsonSerialize(), $platforms));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function myPlatforms(): DataResponse {
         $uid = trim($this->request->getParam('uid') ?: '');
         if (!$uid) {
@@ -48,7 +49,7 @@ class PlatformController extends Controller {
         return new DataResponse(array_map(fn($p) => $p->jsonSerialize(), $platforms));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -57,7 +58,7 @@ class PlatformController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -79,7 +80,7 @@ class PlatformController extends Controller {
         return new DataResponse($this->mapper->insert($platform)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -98,7 +99,7 @@ class PlatformController extends Controller {
         return new DataResponse($this->mapper->update($platform)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

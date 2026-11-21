@@ -12,6 +12,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class PhotoController extends Controller {
 
@@ -25,7 +26,7 @@ class PhotoController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(int $assetId): DataResponse {
         $type = $this->request->getParam('photo_type') ?: null;
         return new DataResponse(array_map(
@@ -34,7 +35,7 @@ class PhotoController extends Controller {
         ));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(int $assetId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -73,7 +74,7 @@ class PhotoController extends Controller {
         return new DataResponse($this->mapper->insert($p)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $assetId, int $photoId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -94,7 +95,7 @@ class PhotoController extends Controller {
         return new DataResponse($this->mapper->update($p)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $assetId, int $photoId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

@@ -7,6 +7,7 @@ use OCA\OpsSuite\Service\HealthReportService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class HealthReportController extends Controller {
 
@@ -19,9 +20,9 @@ class HealthReportController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * GET /api/health-report — Day 1 readiness report, optionally scoped to a platform.
      */
+    #[NoAdminRequired]
     public function generate(): DataResponse {
         $platformId = $this->request->getParam('platform_id');
         $platformId = ($platformId !== null && $platformId !== '') ? (int)$platformId : null;

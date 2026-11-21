@@ -13,6 +13,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ShopController extends Controller {
     public function __construct(
@@ -26,7 +27,7 @@ class ShopController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $platformId = $this->request->getParam('platform_id');
         $shops = $platformId
@@ -35,7 +36,7 @@ class ShopController extends Controller {
         return new DataResponse(array_map(fn($s) => $s->jsonSerialize(), $shops));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -44,7 +45,7 @@ class ShopController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -73,7 +74,7 @@ class ShopController extends Controller {
         return new DataResponse($this->mapper->insert($shop)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -96,7 +97,7 @@ class ShopController extends Controller {
         return new DataResponse($this->mapper->update($shop)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -111,7 +112,7 @@ class ShopController extends Controller {
 
     // ── Shop user assignments (Sprint 1B) ─────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexUsers(int $id): DataResponse {
         $qb = $this->db->getQueryBuilder();
         $qb->select('id', 'user_uid', 'shop_id', 'created_at')
@@ -122,7 +123,7 @@ class ShopController extends Controller {
         return new DataResponse($rows);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addUser(int $id): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -144,7 +145,7 @@ class ShopController extends Controller {
         return new DataResponse(['shop_id' => $id, 'user_uid' => $uid]);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function removeUser(int $id, string $userId): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

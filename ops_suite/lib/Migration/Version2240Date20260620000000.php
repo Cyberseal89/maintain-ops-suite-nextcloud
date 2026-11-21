@@ -17,12 +17,11 @@ class Version2240Date20260620000000 extends SimpleMigrationStep {
             $t = $schema->getTable('ops_altofleet_nodes');
             if ($t->hasColumn('last_cve_scan')) {
                 // First migration attempt may have committed NOT NULL — correct it
-                $t->changeColumn('last_cve_scan', [
-                    'type'    => \Doctrine\DBAL\Types\Type::getType('string'),
-                    'length'  => 24,
-                    'notnull' => false,
-                    'default' => null,
-                ]);
+                // Column setters work on both Doctrine (NC27-34) and OCP\DB\Schema (NC35+)
+                $t->getColumn('last_cve_scan')
+                    ->setLength(24)
+                    ->setNotnull(false)
+                    ->setDefault(null);
             } else {
                 $t->addColumn('last_cve_scan', 'string', [
                     'notnull' => false,

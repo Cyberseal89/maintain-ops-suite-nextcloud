@@ -21,6 +21,8 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 
 class AltofleetController extends Controller {
 
@@ -43,9 +45,14 @@ class AltofleetController extends Controller {
         parent::__construct($appName, $request);
     }
 
+    /** Honour config.php 'datadirectory' (Docker/AIO/snap installs don't use SERVERROOT/data). */
+    private function dataDir(): string {
+        return rtrim($this->config->getSystemValueString('datadirectory', \OC::$SERVERROOT . '/data'), '/');
+    }
+
     // ── Admin UI endpoints ────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $platformId = $this->request->getParam('platform_id')
             ? (int)$this->request->getParam('platform_id') : null;
@@ -75,7 +82,7 @@ class AltofleetController extends Controller {
         return new DataResponse(array_map(fn($n) => $n->jsonSerialize(), $nodes));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             return new DataResponse($this->mapper->find($id)->jsonSerialize());
@@ -84,7 +91,7 @@ class AltofleetController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         try {
             $node = $this->mapper->find($id);
@@ -101,7 +108,7 @@ class AltofleetController extends Controller {
         return new DataResponse($this->mapper->update($node)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         try {
             $this->mapper->delete($this->mapper->find($id));
@@ -118,9 +125,9 @@ class AltofleetController extends Controller {
      * Creates the node record on first boot. Idempotent — re-registration
      * updates the node's hardware profile without resetting metrics.
      *
-     * @NoAdminRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[PublicPage]
     public function register(): DataResponse {
         $data = $this->request->getParams();
         $uuid = trim($data['local_uuid'] ?? '');
@@ -156,9 +163,9 @@ class AltofleetController extends Controller {
      * POST /api/altofleet/checkin
      * Full metrics payload (every 300 s from the agent).
      *
-     * @NoAdminRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[PublicPage]
     public function checkin(): DataResponse {
         $data = $this->request->getParams();
         $uuid = trim($data['local_uuid'] ?? '');
@@ -374,8 +381,8 @@ class AltofleetController extends Controller {
 
     /**
      * POST /api/altofleet/nodes/{id}/force-scan
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function forceScan(int $id): DataResponse {
         try {
             $node = $this->mapper->find($id);
@@ -389,8 +396,8 @@ class AltofleetController extends Controller {
 
     /**
      * POST /api/altofleet/nodes/{id}/schedule-update
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function scheduleUpdate(int $id): DataResponse {
         try {
             $node = $this->mapper->find($id);
@@ -407,16 +414,16 @@ class AltofleetController extends Controller {
      * Serves the current agent file to authenticated agents.
      * The agent calls this when pending_agent_update is true in the checkin response.
      *
-     * @NoAdminRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[PublicPage]
     public function agentDownload(): Response {
         $uuid = $this->request->getParam('uuid', '');
         if (!$uuid || !$this->mapper->findByUuid($uuid)) {
             $r = new Response(); $r->setStatus(Http::STATUS_UNAUTHORIZED); return $r;
         }
 
-        $dataDir   = \OC::$SERVERROOT . '/data';
+        $dataDir   = $this->dataDir();
         $agentPath = $dataDir . '/' . self::AGENT_STORAGE_PATH;
 
         if (!file_exists($agentPath)) {
@@ -443,8 +450,8 @@ class AltofleetController extends Controller {
      * Admin uploads a new agent file and sets the target version.
      * The file is stored in data/ops_suite/altofleet-agent.py.
      *
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function agentUpload(): DataResponse {
         if (!$this->isAdminUser()) {
             return new DataResponse(['message' => 'Admin required'], Http::STATUS_FORBIDDEN);
@@ -462,7 +469,7 @@ class AltofleetController extends Controller {
             return new DataResponse(['message' => 'Content does not look like a Python file'], Http::STATUS_BAD_REQUEST);
         }
 
-        $dataDir   = \OC::$SERVERROOT . '/data';
+        $dataDir   = $this->dataDir();
         $storageDir = $dataDir . '/ops_suite';
         if (!is_dir($storageDir)) {
             mkdir($storageDir, 0750, true);
@@ -488,9 +495,9 @@ class AltofleetController extends Controller {
      * GET /api/altofleet/agent/version
      * Returns the current target agent version. Public so agents can check without auth.
      *
-     * @NoAdminRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[PublicPage]
     public function agentVersion(): DataResponse {
         return new DataResponse([
             'target_version' => $this->config->getAppValue('ops_suite', 'agent_target_version', ''),
@@ -499,8 +506,8 @@ class AltofleetController extends Controller {
 
     /**
      * GET /api/altofleet/nodes/{id}/cves
-     * @NoAdminRequired
      */
+    #[NoAdminRequired]
     public function nodeCves(int $id): DataResponse {
         try {
             $results = $this->cveScanMapper->findByNode($id);
@@ -514,9 +521,9 @@ class AltofleetController extends Controller {
      * POST /api/altofleet/heartbeat
      * Lightweight keepalive (every 60 s). Just updates last_seen.
      *
-     * @NoAdminRequired
-     * @PublicPage
      */
+    #[NoAdminRequired]
+    #[PublicPage]
     public function heartbeat(): DataResponse {
         $uuid = trim($this->request->getParam('local_uuid') ?? '');
         if (!$uuid) {

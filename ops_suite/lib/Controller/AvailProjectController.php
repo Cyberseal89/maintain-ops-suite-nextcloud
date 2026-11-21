@@ -17,6 +17,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class AvailProjectController extends Controller {
     public function __construct(
@@ -33,7 +34,7 @@ class AvailProjectController extends Controller {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function index(): DataResponse {
         $status = $this->request->getParam('status') ?: null;
         $platformParam = $this->request->getParam('platform_ids', '');
@@ -42,7 +43,7 @@ class AvailProjectController extends Controller {
         return new DataResponse(array_map(fn($p) => $p->jsonSerialize(), $projects));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function show(int $id): DataResponse {
         try {
             $project = $this->mapper->find($id);
@@ -55,7 +56,7 @@ class AvailProjectController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function create(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -80,7 +81,7 @@ class AvailProjectController extends Controller {
         return new DataResponse($this->mapper->insert($proj)->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function update(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -103,7 +104,7 @@ class AvailProjectController extends Controller {
         return new DataResponse($this->mapper->update($proj)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroy(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -119,7 +120,7 @@ class AvailProjectController extends Controller {
 
     // ── Item endpoints ────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function addItem(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -188,7 +189,7 @@ class AvailProjectController extends Controller {
         return new DataResponse($result, Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateItem(int $id, int $itemId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -211,7 +212,7 @@ class AvailProjectController extends Controller {
         return new DataResponse($this->itemMapper->update($item)->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function deleteItem(int $id, int $itemId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);

@@ -11,7 +11,9 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use OCP\IUserSession;
 use OCP\Migration\IOutput;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class SettingsController extends Controller {
     public const APP_ID = 'ops_suite';
@@ -23,12 +25,13 @@ class SettingsController extends Controller {
         IRequest                     $request,
         private readonly IConfig     $config,
         private readonly PermissionService $permission,
-        private readonly IDBConnection $db
+        private readonly IDBConnection $db,
+        private readonly IUserSession $userSession,
     ) {
         parent::__construct($appName, $request);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function get(): DataResponse {
         $data = ['sop_folder' => 'PMS Procedures'];
         foreach (self::ORG_KEYS as $k) {
@@ -45,12 +48,12 @@ class SettingsController extends Controller {
         return new DataResponse($data);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function me(): DataResponse {
         return new DataResponse($this->permission->getPermissionSummary());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function save(): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], 403);
@@ -77,7 +80,7 @@ class SettingsController extends Controller {
         return $this->get();
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function seed(): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], 403);
@@ -93,12 +96,12 @@ class SettingsController extends Controller {
         return new DataResponse(['message' => 'Seeded']);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function seedDocs(): DataResponse {
         if (!$this->permission->canAdmin()) {
             return new DataResponse(['message' => 'Insufficient permissions'], 403);
         }
-        $uid = \OC::$server->getUserSession()->getUser()?->getUID() ?? 'system';
+        $uid = $this->userSession->getUser()?->getUID() ?? 'system';
         $seeder = new DocumentationSeeder($this->db);
         try {
             $result = $seeder->seed($uid);

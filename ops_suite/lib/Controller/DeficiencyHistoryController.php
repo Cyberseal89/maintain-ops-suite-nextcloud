@@ -10,6 +10,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class DeficiencyHistoryController extends Controller {
     public function __construct(
@@ -22,9 +23,9 @@ class DeficiencyHistoryController extends Controller {
     }
 
     /**
-     * @NoAdminRequired
      * Append a troubleshooting note to a deficiency.
      */
+    #[NoAdminRequired]
     public function create(int $deficiencyId): DataResponse {
         $uid  = $this->userSession->getUser()?->getUID() ?? '';
         $data = $this->request->getParams();

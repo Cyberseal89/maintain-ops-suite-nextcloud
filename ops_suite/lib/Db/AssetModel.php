@@ -6,7 +6,7 @@ namespace OCA\OpsSuite\Db;
 use OCP\AppFramework\Db\Entity;
 
 class AssetModel extends Entity implements \JsonSerializable {
-    protected int     $documentId       = 0;
+    protected ?int    $documentId       = null;
     protected ?int    $assetId          = null;
     protected string  $sourceFormat     = 'GLTF';
     protected string  $sourceFilePath   = '';

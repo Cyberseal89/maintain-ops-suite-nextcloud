@@ -15,6 +15,7 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 
 class ReportController extends Controller {
 
@@ -32,14 +33,14 @@ class ReportController extends Controller {
 
     // ── Dashboards ────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function indexDashboards(): DataResponse {
         $uid    = $this->userSession->getUser()->getUID();
         $boards = $this->dashMapper->findAccessible($uid);
         return new DataResponse(array_map(fn($b) => $b->jsonSerialize(), $boards));
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function showDashboard(int $id): DataResponse {
         try {
             $board   = $this->dashMapper->find($id);
@@ -52,7 +53,7 @@ class ReportController extends Controller {
         }
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createDashboard(): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -76,7 +77,7 @@ class ReportController extends Controller {
         return new DataResponse($board->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateDashboard(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -98,7 +99,7 @@ class ReportController extends Controller {
         return new DataResponse($board->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyDashboard(int $id): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -115,7 +116,7 @@ class ReportController extends Controller {
 
     // ── Widgets ───────────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function createWidget(int $dashboardId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -146,7 +147,7 @@ class ReportController extends Controller {
         return new DataResponse($widget->jsonSerialize(), Http::STATUS_CREATED);
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function updateWidget(int $dashboardId, int $widgetId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -176,7 +177,7 @@ class ReportController extends Controller {
         return new DataResponse($widget->jsonSerialize());
     }
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function destroyWidget(int $dashboardId, int $widgetId): DataResponse {
         if (!$this->permission->canWrite()) {
             return new DataResponse(['message' => 'Insufficient permissions'], Http::STATUS_FORBIDDEN);
@@ -192,7 +193,7 @@ class ReportController extends Controller {
 
     // ── Widget Data Endpoints ─────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function widgetData(string $metric): DataResponse {
         $timeRange  = $this->request->getParam('time_range', '30d');
         $groupBy    = $this->request->getParam('group_by');
@@ -539,7 +540,8 @@ class ReportController extends Controller {
 
     // ── Cyber Readiness Score ─────────────────────────────────────────
 
-    /** @NoAdminRequired — fleet-wide composite cyber readiness score */
+    /** — fleet-wide composite cyber readiness score */
+    #[NoAdminRequired]
     public function cyberReadiness(): DataResponse {
         try {
         // Composite score: 40% patch compliance + 40% vuln score + 20% software tier compliance
@@ -579,7 +581,7 @@ class ReportController extends Controller {
 
     // ── Field Registry ────────────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function fieldRegistry(): DataResponse {
         return new DataResponse([
             'deficiencies' => ['label'=>'Deficiencies', 'fields'=>[
@@ -691,7 +693,7 @@ class ReportController extends Controller {
 
     // ── Generic Query Engine ──────────────────────────────────────────
 
-    /** @NoAdminRequired */
+    #[NoAdminRequired]
     public function genericData(): DataResponse {
         // x_source/y_source may differ (cross-source comparison)
         $xSource      = $this->request->getParam('x_source', $this->request->getParam('data_source', ''));
@@ -721,9 +723,10 @@ class ReportController extends Controller {
     private ?bool $_isPg = null;
     private function isPg(): bool {
         if ($this->_isPg === null) {
-            $this->_isPg = str_contains(
-                strtolower(get_class($this->db->getDatabasePlatform())), 'postgre'
-            );
+            // getDatabaseProvider() is NC28+; getDatabasePlatform() is deprecated since NC30
+            $this->_isPg = method_exists($this->db, 'getDatabaseProvider')
+                ? $this->db->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES
+                : str_contains(strtolower(get_class($this->db->getDatabasePlatform())), 'postgre');
         }
         return $this->_isPg;
     }
