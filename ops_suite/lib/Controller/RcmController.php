@@ -120,7 +120,7 @@ class RcmController extends Controller {
     }
 
     /**
-     * Generate a PM procedure and a DM 200 stub from an approved RCM decision.
+     * Generate a PM procedure and a DM 913 stub from an approved RCM decision.
      * Safe to call multiple times — if linked_procedure_id already exists, returns
      * the existing record IDs without creating duplicates.
      *
@@ -180,7 +180,7 @@ class RcmController extends Controller {
         elseif (str_contains($interval, '6 month') || str_contains($interval, '180 day')) $periodicity = 'semi-annual';
         elseif (str_contains($interval, '12 month') || str_contains($interval, '1 year') || str_contains($interval, 'annual')) $periodicity = 'annual';
 
-        // ── 1. Resolve or create the DM 200 ──────────────────────────
+        // ── 1. Resolve or create the DM 913 ──────────────────────────
         $linkDocId = (int)($this->request->getParam('document_id') ?? 0);
         $dmCreated = false;
         if ($linkDocId > 0) {
@@ -191,7 +191,7 @@ class RcmController extends Controller {
             // No existing DM selected — create a fresh stub
             $dm = new Document();
             $dm->setDocType('data_module');
-            $dm->setInfoCode('200');
+            $dm->setInfoCode('913'); // S1000D Issue 7: General maintenance procedure
             $dm->setInfoCodeVariant('A');
             $dm->setTitle($taskLabel.' — '.$failureMode);
             $dm->setCategory('sop');
@@ -240,7 +240,7 @@ class RcmController extends Controller {
         $this->mapper->update($rcm);
 
         $msg = $dmCreated
-            ? 'PM procedure created and linked to new DM 200 draft.'
+            ? 'PM procedure created and linked to new DM 913 draft.'
             : 'PM procedure created and linked to existing DM #'.$dm->getId().'.';
 
         return new DataResponse([

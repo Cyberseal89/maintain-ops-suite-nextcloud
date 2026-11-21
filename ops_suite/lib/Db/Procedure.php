@@ -79,7 +79,7 @@ class Procedure extends Entity implements \JsonSerializable {
     protected ?int    $triggerSourceId        = null;  // FK to meter PM that can trigger this
     protected ?float  $triggerThreshold       = null;  // fire when source meter_last_value >= this
     protected int     $pendingTrigger         = 0;     // 1 = flagged due by meter reading
-    // FK to 520 Troubleshooting DM — pre-fills deficiency when PM logs an issue
+    // FK to 420 Fault Isolation DM — pre-fills deficiency when PM logs an issue
     protected ?int    $tsDocumentId           = null;
 
     public function __construct() {

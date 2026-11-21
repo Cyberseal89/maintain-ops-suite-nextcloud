@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace OCA\OpsSuite\Service;
 
 use OCA\OpsSuite\Db\DocumentMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
@@ -13,40 +14,42 @@ use OCP\IDBConnection;
  *   DMC-[ModelCode]-[SysDiffCode]-[SNS]-[DisassyCode]-[InfoCode][Variant]-[ItemLoc]
  *
  * Example:
- *   DMC-ALTO-A-HW-C1-001-00-200A-A
+ *   DMC-ALTO-A-HW-C1-001-00-913A-A
  *
  * Field mapping:
  *   ModelCode    — platform short name (default: ALTO)
  *   SysDiffCode  — always 'A' (standard configuration)
- *   SNS          — asset_id_label from ops_assets (e.g., HW-C1-001)
+ *   SNS          — asset_code from ops_assets (e.g., HW-C1-001); falls back to ASSET-NNNN
  *   DisassyCode  — always '00' (assembly level, not disassembled)
- *   InfoCode     — S1000D information code (040, 200, 300, 520, 900...)
+ *   InfoCode     — S1000D Issue 7 information code (040, 410, 420, 520, 720, 913, 941...)
  *   Variant      — info_code_variant (A, B, C...) differentiates multiple DMs of same type on same asset
  *   ItemLoc      — always 'A'
  */
 class DmcService {
 
-    // S1000D Information Codes supported in MOS
+    // S1000D Information Codes supported in MOS — per S1000D Issue 7, Chap 8.4.1.
+    // 1xx (Operation) and 730 (Connect) are intentionally not used by MOS.
     public const INFO_CODES = [
-        '040' => 'Description and Operation',
-        '200' => 'Maintenance Procedure — Organizational',
-        '300' => 'Illustrated Parts Data',
-        '520' => 'Troubleshooting',
-        '720' => 'Removal Procedure',
-        '730' => 'Installation Procedure',
-        '900' => 'Fault Isolation',
+        '040' => 'Description',
+        '300' => 'Examinations, Tests and Checks',
+        '410' => 'General Fault Description',
+        '420' => 'General Fault Isolation Procedure',
+        '520' => 'Remove Procedure',
+        '720' => 'Install Procedure',
+        '913' => 'General Maintenance Procedure',
+        '941' => 'Illustrated Parts Data',
     ];
 
     // Maps MOS document category to the most appropriate S1000D info code
     public const CATEGORY_TO_INFO_CODE = [
         'tech_manual'    => '040',
-        'sop'            => '200',
-        'test_plan'      => '520',
+        'sop'            => '913',
+        'test_plan'      => '300',
         'drawing'        => '040',
         'spec'           => '040',
         'training'       => '040',
         'mil_std_drawing'=> '040',
-        'fmea'           => '900',
+        'fmea'           => '410',
         'other'          => '040',
     ];
 
@@ -75,13 +78,13 @@ class DmcService {
      * Returns null if the string doesn't match expected format.
      */
     public function parse(string $dmc): ?array {
-        // DMC-ALTO-A-HW-C1-001-00-200A-A
+        // DMC-ALTO-A-HW-C1-001-00-913A-A
         if (!str_starts_with($dmc, 'DMC-')) return null;
         $parts = explode('-', substr($dmc, 4));
         if (count($parts) < 6) return null;
 
         $itemLoc   = array_pop($parts);
-        $infoBlock = array_pop($parts);  // e.g., '200A'
+        $infoBlock = array_pop($parts);  // e.g., '913A'
         $dissCode  = array_pop($parts);  // '00'
         $modelCode = array_shift($parts);
         $sysDiff   = array_shift($parts);
@@ -112,16 +115,25 @@ class DmcService {
         return sprintf('DMC-%s-A-%s-00-%s%s-A', $modelCode, strtoupper($sns), $infoCode, $variant);
     }
 
+    /**
+     * SNS segment for the DMC. Uses the persisted, nullable ops_assets.asset_code column.
+     * (asset_id_label is NOT a DB column — it is computed in Asset::jsonSerialize() as
+     * ASSET-%04d — so we reproduce that same label as the fallback.)
+     */
     private function getAssetSns(int $assetId): string {
         $qb = $this->db->getQueryBuilder();
-        $qb->select('asset_id_label')->from('ops_assets')
-           ->where($qb->expr()->eq('id', $qb->createNamedParameter($assetId)));
-        $row = $qb->executeQuery()->fetchAssociative();
-        if (!$row || empty($row['asset_id_label'])) {
+        $qb->select('asset_code')->from('ops_assets')
+           ->where($qb->expr()->eq('id', $qb->createNamedParameter($assetId, IQueryBuilder::PARAM_INT)));
+        $result = $qb->executeQuery();
+        $row = $result->fetch();
+        $result->closeCursor();
+
+        // Sanitize: uppercase, keep only alphanumeric and hyphens
+        $sns = $row ? (string)preg_replace('/[^A-Z0-9\-]/', '', strtoupper(trim((string)($row['asset_code'] ?? '')))) : '';
+        if ($sns === '') {
             return sprintf('ASSET-%04d', $assetId);
         }
-        // Sanitize: uppercase, keep only alphanumeric and hyphens
-        return strtoupper(preg_replace('/[^A-Z0-9\-]/', '', strtoupper($row['asset_id_label'])));
+        return $sns;
     }
 
     private function getUsedVariants(int $assetId, string $infoCode): array {
@@ -130,7 +142,10 @@ class DmcService {
            ->where($qb->expr()->eq('asset_id',   $qb->createNamedParameter($assetId)))
            ->andWhere($qb->expr()->eq('info_code', $qb->createNamedParameter($infoCode)))
            ->andWhere($qb->expr()->eq('doc_type',  $qb->createNamedParameter('data_module')));
-        return array_column($qb->executeQuery()->fetchAllAssociative(), 'info_code_variant');
+        $result = $qb->executeQuery();
+        $rows = $result->fetchAll();
+        $result->closeCursor();
+        return array_column($rows, 'info_code_variant');
     }
 
     private function nextVariant(string $v): string {

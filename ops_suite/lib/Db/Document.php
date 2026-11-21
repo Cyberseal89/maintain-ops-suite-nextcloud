@@ -25,7 +25,7 @@ class Document extends Entity implements \JsonSerializable {
     // S1000D fields — only populated when doc_type = 'data_module' or 'publication'
     protected string  $docType         = 'external';   // 'external' | 'data_module' | 'publication'
     protected ?string $dmc             = null;          // Auto-generated DMC string
-    protected ?string $infoCode        = null;          // 040 | 200 | 300 | 520 | 900 ...
+    protected ?string $infoCode        = null;          // S1000D Issue 7: 040 | 300 | 410 | 420 | 520 | 720 | 913 | 941
     protected ?string $infoCodeVariant = 'A';           // A, B, C — differentiates same type/asset
     protected int     $issueNumber     = 1;             // S1000D issue (replaces letter rev for DMs)
     protected int     $inWorkNumber    = 0;             // 0 = released; >0 = in-work draft

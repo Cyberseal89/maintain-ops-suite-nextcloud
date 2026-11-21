@@ -6,7 +6,7 @@ namespace OCA\OpsSuite\Db;
 use OCP\AppFramework\Db\Entity;
 
 /**
- * A single authored step within a Data Module (200-series procedural DM).
+ * A single authored step within a Data Module (e.g. 913/520/720 procedural DM).
  *
  * step_type values:
  *   title           — section heading within the procedure

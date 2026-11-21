@@ -326,7 +326,7 @@ class FmeaController extends Controller {
     }
 
     /**
-     * Reads the title steps from a 900-series DM linked to this worksheet
+     * Reads the title steps from a 410 (General Fault Description) DM linked to this worksheet
      * and creates skeleton FMEA entries for any fault not already present.
      * The engineer then fills in severity/occurrence/detectability values.
      *
@@ -344,10 +344,10 @@ class FmeaController extends Controller {
 
         $dmId = $ws->getDocumentId();
         if (!$dmId) {
-            return new DataResponse(['message' => 'No 900 DM linked to this worksheet. Link a Fault Description DM first.'], Http::STATUS_BAD_REQUEST);
+            return new DataResponse(['message' => 'No 410 DM linked to this worksheet. Link a Fault Description DM first.'], Http::STATUS_BAD_REQUEST);
         }
 
-        // Fetch ALL steps from the 900 DM in sort order
+        // Fetch ALL steps from the 410 DM in sort order
         $qb = $this->db->getQueryBuilder();
         $qb->select('step_type', 'content', 'step_order')
            ->from('ops_dm_steps')
@@ -358,7 +358,7 @@ class FmeaController extends Controller {
         $result->closeCursor();
 
         if (empty($allSteps)) {
-            return new DataResponse(['message' => 'No steps found in the linked 900 DM.', 'created' => 0, 'updated' => 0]);
+            return new DataResponse(['message' => 'No steps found in the linked 410 DM.', 'created' => 0, 'updated' => 0]);
         }
 
         // Group steps into fault sections — each 'title' step opens a new section.
@@ -390,7 +390,7 @@ class FmeaController extends Controller {
         if ($current !== null) $sections[] = $current;
 
         if (empty($sections)) {
-            return new DataResponse(['message' => 'No fault title sections found in the 900 DM. Add "Fault Description" title steps to define fault modes.', 'created' => 0, 'updated' => 0]);
+            return new DataResponse(['message' => 'No fault title sections found in the 410 DM. Add "Fault Description" title steps to define fault modes.', 'created' => 0, 'updated' => 0]);
         }
 
         // Index existing entries by normalised failure_mode for merge lookup
@@ -438,7 +438,7 @@ class FmeaController extends Controller {
                     $updated++;
                 }
             } else {
-                // Create new FMEA entry pre-populated from the 900 DM section
+                // Create new FMEA entry pre-populated from the 410 DM section
                 $entry = new FmeaEntry();
                 $entry->setWorksheetId($id);
                 $entry->setFunction('');

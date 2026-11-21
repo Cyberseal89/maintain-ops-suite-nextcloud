@@ -37,7 +37,7 @@ class Deficiency extends Entity implements \JsonSerializable {
     protected ?string  $failureMode                 = null;
     protected string   $budgetStatus                = 'unbudgeted';
     protected ?int     $budgetFiscalYear             = null;
-    protected ?int    $documentId              = null;  // 520 DM — fault isolation procedure
+    protected ?int    $documentId              = null;  // 420 DM — fault isolation procedure
     protected ?string $localUuid              = null;
     protected string  $createdBy              = '';
     protected string  $createdAt              = '';
