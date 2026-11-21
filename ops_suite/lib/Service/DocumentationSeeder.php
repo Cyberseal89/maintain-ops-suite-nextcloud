@@ -102,11 +102,11 @@ class DocumentationSeeder {
             ['title',    '2. Core Modules', 6],
             ['tech_char','Configuration Registry|Asset management with digital twin tracking — hardware, software, firmware. Supports IUID/UII, DoD asset identification, and 18-month verification cycles.', 7],
             ['tech_char','Preventive Maintenance|PM procedure scheduling linked to assets. Tracks periodicity, last completed, next due, assigned technician, SOP documents, and S1000D DM linkage.', 8],
-            ['tech_char','Deficiency Tracking|Formal deficiency lifecycle management. SEV-1 through SEV-5 severity, full closeout workflow, linked PM and 520-series DM linkage.', 9],
+            ['tech_char','Deficiency Tracking|Formal deficiency lifecycle management. SEV-1 through SEV-5 severity, full closeout workflow, linked PM and 420 (fault isolation) DM linkage.', 9],
             ['tech_char','Modernization Projects|Five-stage upgrade project lifecycle (Design → Planning → Approval → Execution → Complete) with TDP management.', 10],
             ['tech_char','Supply & Warehouse|NSN/CAGE requisition workflow, inventory management with A/B/C cycle counting, and vendor RFQ generation.', 11],
             ['tech_char','LOTO / Safety|Lockout/Tagout session management with step verification, energy source tracking, label/form printing, and audit reporting.', 12],
-            ['tech_char','S1000D Library|Full S1000D data module authoring and publication assembly. Supports info codes 040/200/300/520/720/730/900. IETM viewer with print/PDF.', 13],
+            ['tech_char','S1000D Library|Full S1000D data module authoring and publication assembly. Supports S1000D Issue 7 info codes 040/300/410/420/520/720/913/941. IETM viewer with print/PDF.', 13],
             ['tech_char','System Canvas / FMEA|Block diagram system modeling with FMEA worksheet generation, RPN analysis, and RCM decision tracking.', 14],
             ['tech_char','Availability & Gantt|Visual project scheduling within defined availability windows with dependency tracking.', 15],
             ['tech_char','Work Packages|Bundle PMs and modernizations for external quoting. Auto-generates RFQ exports.', 16],
@@ -163,20 +163,21 @@ class DocumentationSeeder {
             ['tech_char','InfoCode|3-digit S1000D info code identifying DM type (see section 2).', 9],
             ['tech_char','InfoCodeVariant|A–Z — differentiates multiple DMs of the same type for the same asset. Auto-assigned on creation.', 10],
             ['tech_char','ItemLocationCode|A — standard item location.', 11],
-            ['action',   'Example: DMC-ALTO-A-PLT1GEN001-00-200A-A = Maintenance Procedure, first DM, for asset PLT1-GEN-001.', 12],
-            ['title',    '2. Info Code Definitions', 13],
-            ['tech_char','040|Description and Operation — system/component description, technical characteristics, theory of operation.', 14],
-            ['tech_char','200|Maintenance Procedure — scheduled and unscheduled maintenance procedures.', 15],
-            ['tech_char','300|Illustrated Parts Data — parts list with NSN, part numbers, quantities, and units.', 16],
-            ['tech_char','520|Troubleshooting — fault isolation procedures, sequential diagnostic steps. Links to Deficiencies.', 17],
-            ['tech_char','720|Removal Procedure — step-by-step component removal. Links to PM Procedures.', 18],
-            ['tech_char','730|Installation Procedure — step-by-step component installation. Links to PM Procedures.', 19],
-            ['tech_char','900|Fault Description — fault reference data, fault codes, effects, probable causes. Links to FMEA.', 20],
-            ['title',    '3. Issue and In-Work Numbering', 21],
-            ['tech_char','issue_number|Starts at 1. Advances by 1 each time a DM is formally revised and released.', 22],
-            ['tech_char','in_work_number|0 = Released. >0 = In-Work draft (not published). Resets to 0 on release.', 23],
-            ['tech_char','dmc_review_flag|Set to true when issue_number advances. Cleared when the linked PM or publication acknowledges the change.', 24],
-            ['note',     'When a DM\'s issue number advances, all publications containing that DM are automatically flagged with re_issue_required = true.', 25],
+            ['action',   'Example: DMC-ALTO-A-PLT1GEN001-00-913A-A = General Maintenance Procedure, first DM, for asset PLT1-GEN-001.', 12],
+            ['title',    '2. Info Code Definitions (S1000D Issue 7, Chap 8.4.1)', 13],
+            ['tech_char','040|Description — system/component description, technical characteristics, theory of operation.', 14],
+            ['tech_char','300|Examinations, Tests and Checks — inspection and test procedures. Default for Test Plan documents.', 15],
+            ['tech_char','410|General Fault Description — fault reference data, fault codes, effects, probable causes. Links to FMEA.', 16],
+            ['tech_char','420|General Fault Isolation Procedure — sequential diagnostic steps. Links to Deficiencies.', 17],
+            ['tech_char','520|Remove Procedure — step-by-step component removal. Links to PM Procedures.', 18],
+            ['tech_char','720|Install Procedure — step-by-step component installation. Links to PM Procedures.', 19],
+            ['tech_char','913|General Maintenance Procedure — scheduled and unscheduled maintenance procedures.', 20],
+            ['tech_char','941|Illustrated Parts Data — parts list with NSN, part numbers, quantities, and units.', 21],
+            ['title',    '3. Issue and In-Work Numbering', 22],
+            ['tech_char','issue_number|Starts at 1. Advances by 1 each time a DM is formally revised and released.', 23],
+            ['tech_char','in_work_number|0 = Released. >0 = In-Work draft (not published). Resets to 0 on release.', 24],
+            ['tech_char','dmc_review_flag|Set to true when issue_number advances. Cleared when the linked PM or publication acknowledges the change.', 25],
+            ['note',     'When a DM\'s issue number advances, all publications containing that DM are automatically flagged with re_issue_required = true.', 26],
         ]);
 
         $dms['sm_access'] = $this->createDm($assetId, $uid, $now,
@@ -219,7 +220,7 @@ class DocumentationSeeder {
             ['title',    '3. Auto-Deficiency on Fail', 12],
             ['action',   'If create_deficiency_on_fail = 1 on a PM procedure, the system automatically opens a linked deficiency when the PM is marked failed during closeout. The deficiency inherits the asset_id and is assigned to the same technician.', 13],
             ['title',    '4. DM Review Flag', 14],
-            ['action',   'When a linked 200/720/730 DM advances its issue number, the PM procedure\'s dmc_review_flag is set. A banner appears in the PM detail view prompting the technician to review the updated procedure before completing the next PM.', 15],
+            ['action',   'When a linked 913/520/720 DM advances its issue number, the PM procedure\'s dmc_review_flag is set. A banner appears in the PM detail view prompting the technician to review the updated procedure before completing the next PM.', 15],
         ]);
 
         $dms['sm_def_matrix'] = $this->createDm($assetId, $uid, $now,
@@ -240,22 +241,22 @@ class DocumentationSeeder {
             ['title',    '3. Closeout Requirements', 14],
             ['action',   'Closing a deficiency requires: root_cause, corrective_action, actual_parts_cost, actual_labor_cost, actual_man_days, and reviewed_by fields to be populated. The system records closed_by and closed_at automatically on status change to closed.', 15],
             ['title',    '4. S1000D Linkage', 16],
-            ['action',   'Each deficiency can link to a 520-series (Troubleshooting) Data Module via document_id. This provides the technician a direct link to the authoritative fault isolation procedure for the asset. The linked DM appears as a chip in the Linked Configuration section of the deficiency detail.', 17],
+            ['action',   'Each deficiency can link to a 420 (General Fault Isolation Procedure) Data Module via document_id. This provides the technician a direct link to the authoritative fault isolation procedure for the asset. The linked DM appears as a chip in the Linked Configuration section of the deficiency detail.', 17],
         ]);
 
         $dms['sm_fmea_chain'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-040G-A', '040', 'G', 'FMEA → 900 → 520 → Deficiency Linkage Chain', [
+            'DMC-ALTO-A-MOSSW001-00-040G-A', '040', 'G', 'FMEA → 410 → 420 → Deficiency Linkage Chain', [
             ['title',    'MOS-SM-07: Analytical Linkage Chain', 1],
             ['action',   'MOS implements a full analytical chain from engineering failure analysis through field troubleshooting. Each level produces formal documentation that feeds the next.', 2],
             ['title',    '1. FMEA (Failure Mode and Effects Analysis)', 3],
             ['action',   'FMEA worksheets live on System Canvas nodes. An engineer analyzes each component\'s failure modes, effects, severity (S), probability (P), and detectability (D). The Risk Priority Number (RPN = S × P × D) drives prioritization. FMEA entries above RPN 200 are Critical; above 100 are High.', 4],
-            ['title',    '2. 900-Series DM — Fault Description', 5],
-            ['action',   'The 900-series Data Module documents the maintenance-facing view of the failure modes identified in the FMEA. It lists known fault codes, symptoms, probable causes, effects, and pointers to corrective procedures. It is the reference document a technician consults when a fault manifests. Link from FMEA worksheet → 900 DM via the document_id field on ops_fmea_worksheets.', 6],
-            ['title',    '3. 520-Series DM — Troubleshooting Procedure', 7],
-            ['action',   'The 520-series Data Module is procedural — it walks the technician step-by-step through fault isolation. Each step has a check, a pass result, and a fail result leading to the next step or corrective action. Link from Deficiency → 520 DM via the document_id field on ops_deficiencies.', 8],
+            ['title',    '2. 410 DM — General Fault Description', 5],
+            ['action',   'The 410 (General Fault Description) Data Module documents the maintenance-facing view of the failure modes identified in the FMEA. It lists known fault codes, symptoms, probable causes, effects, and pointers to corrective procedures. It is the reference document a technician consults when a fault manifests. Link from FMEA worksheet → 410 DM via the document_id field on ops_fmea_worksheets.', 6],
+            ['title',    '3. 420 DM — General Fault Isolation Procedure', 7],
+            ['action',   'The 420 (General Fault Isolation Procedure) Data Module is procedural — it walks the technician step-by-step through fault isolation. Each step has a check, a pass result, and a fail result leading to the next step or corrective action. Link from Deficiency → 420 DM via the document_id field on ops_deficiencies.', 8],
             ['title',    '4. Deficiency', 9],
-            ['action',   'A deficiency represents a live instance of a fault being worked in the field. It captures discovery method, severity, troubleshooting history, linked PM (if found during PM), linked 520 DM (the procedure used to isolate it), root cause, corrective action, and actual costs.', 10],
-            ['note',     'Chain summary: FMEA (engineering analysis) → 900 DM (known fault reference) → 520 DM (how to find it) → Deficiency (live fault record) → 200/720/730 DM (how to fix it).', 11],
+            ['action',   'A deficiency represents a live instance of a fault being worked in the field. It captures discovery method, severity, troubleshooting history, linked PM (if found during PM), linked 420 DM (the procedure used to isolate it), root cause, corrective action, and actual costs.', 10],
+            ['note',     'Chain summary: FMEA (engineering analysis) → 410 DM (known fault reference) → 420 DM (how to find it) → Deficiency (live fault record) → 913/520/720 DM (how to fix it).', 11],
         ]);
 
         $dms['sm_supply'] = $this->createDm($assetId, $uid, $now,
@@ -278,14 +279,14 @@ class DocumentationSeeder {
         ]);
 
         $dms['sm_data_model'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-300A-A', '300', 'A', 'Data Model Reference — Key Tables & Fields', [
+            'DMC-ALTO-A-MOSSW001-00-941A-A', '941', 'A', 'Data Model Reference — Key Tables & Fields', [
             ['part_item', json_encode(['item'=>'1','nsn'=>'','part_num'=>'ops_assets','nomenclature'=>'Configuration items — hardware, software, firmware, infrastructure','qty'=>1,'unit'=>'TABLE','remarks'=>'Primary asset registry. asset_code, asset_type, status, criticality_code, last_verified_at, tdp_source_asset_id']), 1],
-            ['part_item', json_encode(['item'=>'2','nsn'=>'','part_num'=>'ops_procedures','nomenclature'=>'PM procedure definitions linked to assets','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 200/720/730 DM. periodicity, next_due, last_completed, dmc_review_flag']), 2],
-            ['part_item', json_encode(['item'=>'3','nsn'=>'','part_num'=>'ops_deficiencies','nomenclature'=>'Deficiency lifecycle records','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 520 DM. severity, status, linked_procedure_id, failure_mode_id, root_cause, corrective_action']), 3],
+            ['part_item', json_encode(['item'=>'2','nsn'=>'','part_num'=>'ops_procedures','nomenclature'=>'PM procedure definitions linked to assets','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 913/520/720 DM. periodicity, next_due, last_completed, dmc_review_flag']), 2],
+            ['part_item', json_encode(['item'=>'3','nsn'=>'','part_num'=>'ops_deficiencies','nomenclature'=>'Deficiency lifecycle records','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 420 DM. severity, status, linked_procedure_id, failure_mode_id, root_cause, corrective_action']), 3],
             ['part_item', json_encode(['item'=>'4','nsn'=>'','part_num'=>'ops_documents','nomenclature'=>'Unified document & DM library','qty'=>1,'unit'=>'TABLE','remarks'=>'doc_type: external|data_module|publication. info_code, dmc, issue_number, in_work_number, pub_code, pub_type']), 4],
             ['part_item', json_encode(['item'=>'5','nsn'=>'','part_num'=>'ops_dm_steps','nomenclature'=>'S1000D data module content steps','qty'=>1,'unit'=>'TABLE','remarks'=>'step_type: title|action|warning|caution|note|tech_char|expected_result|substep|symptom|probable_cause|corrective_action|part_item']), 5],
             ['part_item', json_encode(['item'=>'6','nsn'=>'','part_num'=>'ops_publication_dms','nomenclature'=>'Publication → DM junction table','qty'=>1,'unit'=>'TABLE','remarks'=>'publication_id → ops_documents (doc_type=publication). chapter, section, sequence, chapter_title']), 6],
-            ['part_item', json_encode(['item'=>'7','nsn'=>'','part_num'=>'ops_fmea_worksheets','nomenclature'=>'FMEA worksheets per canvas node','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 900 DM. canvas_id, node_id, asset_id, doc_id (published report)']), 7],
+            ['part_item', json_encode(['item'=>'7','nsn'=>'','part_num'=>'ops_fmea_worksheets','nomenclature'=>'FMEA worksheets per canvas node','qty'=>1,'unit'=>'TABLE','remarks'=>'document_id → 410 DM. canvas_id, node_id, asset_id, doc_id (published report)']), 7],
             ['part_item', json_encode(['item'=>'8','nsn'=>'','part_num'=>'ops_canvases','nomenclature'=>'System architecture diagrams','qty'=>1,'unit'=>'TABLE','remarks'=>'drawing_doc_id → external document. is_live flag for live status overlays']), 8],
             ['part_item', json_encode(['item'=>'9','nsn'=>'','part_num'=>'ops_supply_requests','nomenclature'=>'Supply requisitions','qty'=>1,'unit'=>'TABLE','remarks'=>'srfq_number, status: requested|approved|ordered|received|cancelled. revalidation_required']), 9],
             ['part_item', json_encode(['item'=>'10','nsn'=>'','part_num'=>'ops_inventory','nomenclature'=>'Warehouse inventory items','qty'=>1,'unit'=>'TABLE','remarks'=>'cycle_class: A|B|C. reorder_point, qty_on_hand. Linked to supply_items via part_number/nsn']), 10],
@@ -317,7 +318,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_assets'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200A-A', '200', 'A', 'Creating & Managing Assets', [
+            'DMC-ALTO-A-MOSSW001-00-913A-A', '913', 'A', 'Creating & Managing Assets', [
             ['title',    'MOS-OM-02: Creating & Managing Assets', 1],
             ['warning',  'WARNING: Assets are the foundation of all MOS data. Incorrect asset records will propagate errors to PMs, deficiencies, and documentation. Verify asset information against the equipment nameplate and procurement records before creating.', 2],
             ['title',    '1. Creating a New Asset', 3],
@@ -339,7 +340,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_asset_codes'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200B-A', '200', 'B', 'Building an Asset Code', [
+            'DMC-ALTO-A-MOSSW001-00-913B-A', '913', 'B', 'Building an Asset Code', [
             ['title',    'MOS-OM-03: Building an Asset Code', 1],
             ['action',   'The asset_code field gives your equipment a structured, human-readable identifier. It is used in DMC generation, reporting, and cross-referencing. Use a consistent format across your organization.', 2],
             ['title',    '1. Recommended Format: {SITE}-{TYPE}-{SEQ}', 3],
@@ -359,7 +360,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_pm'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200C-A', '200', 'C', 'Scheduling & Completing a PM', [
+            'DMC-ALTO-A-MOSSW001-00-913C-A', '913', 'C', 'Scheduling & Completing a PM', [
             ['title',    'MOS-OM-04: Scheduling & Completing a PM', 1],
             ['title',    '1. Creating a PM Procedure', 2],
             ['action',   'Step 1 — Navigate to PM Procedures.', 3],
@@ -368,7 +369,7 @@ class DocumentationSeeder {
             ['action',   'Step 4 — Select the linked asset.', 6],
             ['action',   'Step 5 — Select the category (Mechanical, Electrical, etc.) and periodicity (Monthly, Quarterly, Annual, etc.).', 7],
             ['action',   'Step 6 — Set Last Completed date if the PM has been done previously.', 8],
-            ['action',   'Step 7 — Optionally link an SOP document (Browse for a file in PMS Procedures folder) or an S1000D Procedure DM (200/720/730).', 9],
+            ['action',   'Step 7 — Optionally link an SOP document (Browse for a file in PMS Procedures folder) or an S1000D Procedure DM (913/520/720).', 9],
             ['action',   'Step 8 — Assign to a technician and set Estimated Hours.', 10],
             ['action',   'Step 9 — Click "Create PM Procedure".', 11],
             ['expected_result','Next Due date auto-calculates from Last Completed + Periodicity. The PM appears in the schedule list.', 12],
@@ -383,7 +384,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_deficiency'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200D-A', '200', 'D', 'Logging & Closing a Deficiency', [
+            'DMC-ALTO-A-MOSSW001-00-913D-A', '913', 'D', 'Logging & Closing a Deficiency', [
             ['title',    'MOS-OM-05: Logging & Closing a Deficiency', 1],
             ['title',    '1. Logging a Deficiency', 2],
             ['action',   'Step 1 — Navigate to Deficiencies.', 3],
@@ -394,7 +395,7 @@ class DocumentationSeeder {
             ['action',   'Step 6 — Select Discovery Method (Walkdown, PM Procedure, User Report, etc.).', 8],
             ['action',   'Step 7 — Enter full description, requirements to resolve, and estimated costs.', 9],
             ['action',   'Step 8 — Assign to a technician and set target completion if known.', 10],
-            ['action',   'Step 9 — Optionally link a 520 Troubleshooting DM for fault isolation guidance.', 11],
+            ['action',   'Step 9 — Optionally link a 420 Fault Isolation DM for fault isolation guidance.', 11],
             ['action',   'Step 10 — Click "Log Deficiency".', 12],
             ['expected_result','Deficiency is assigned a DEF-NNNN number and appears in the open deficiency list.', 13],
             ['title',    '2. Working a Deficiency', 14],
@@ -410,7 +411,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_loto'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200E-A', '200', 'E', 'Running a LOTO Session', [
+            'DMC-ALTO-A-MOSSW001-00-913E-A', '913', 'E', 'Running a LOTO Session', [
             ['title',    'MOS-OM-06: Running a LOTO Session', 1],
             ['warning',  'WARNING: MOS LOTO records document compliance but do NOT replace physical lockout/tagout actions. Always perform physical energy isolation per your site\'s OSHA 29 CFR 1910.147 procedures before and after using this system.', 2],
             ['title',    '1. Starting a LOTO Session', 3],
@@ -435,7 +436,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_dm'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200F-A', '200', 'F', 'Authoring a Data Module', [
+            'DMC-ALTO-A-MOSSW001-00-913F-A', '913', 'F', 'Authoring a Data Module', [
             ['title',    'MOS-OM-07: Authoring a Data Module', 1],
             ['action',   'Data Modules (DMs) are the atomic unit of S1000D technical content. Each DM covers one subject for one asset with one info code. They are assembled into Publications for delivery.', 2],
             ['title',    '1. Creating a Data Module', 3],
@@ -443,7 +444,7 @@ class DocumentationSeeder {
             ['action',   'Step 2 — Click "+ Add to Library".', 5],
             ['action',   'Step 3 — Select "📘 Data Module".', 6],
             ['action',   'Step 4 — Select the linked asset.', 7],
-            ['action',   'Step 5 — Select the Info Code (040/200/300/520/720/730/900). The system shows a description of each type.', 8],
+            ['action',   'Step 5 — Select the Info Code (040/300/410/420/520/720/913/941). The system shows a description of each type.', 8],
             ['action',   'Step 6 — Enter the title for this DM.', 9],
             ['action',   'Step 7 — Click "Create Data Module".', 10],
             ['expected_result','The DM is created with a DMC auto-generated from the asset code and info code. The DM opens with a pre-populated S1000D template for the selected info code type.', 11],
@@ -460,7 +461,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_publication'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200G-A', '200', 'G', 'Building & Publishing a Technical Manual', [
+            'DMC-ALTO-A-MOSSW001-00-913G-A', '913', 'G', 'Building & Publishing a Technical Manual', [
             ['title',    'MOS-OM-08: Building & Publishing a Technical Manual', 1],
             ['action',   'A Publication assembles multiple Data Modules into a complete technical manual (Maintenance Manual, Operator Manual, IPD, etc.) delivered as an Interactive Electronic Technical Manual (IETM).', 2],
             ['title',    '1. Creating a Publication', 3],
@@ -484,7 +485,7 @@ class DocumentationSeeder {
         ]);
 
         $dms['om_supply'] = $this->createDm($assetId, $uid, $now,
-            'DMC-ALTO-A-MOSSW001-00-200H-A', '200', 'H', 'Processing a Supply Requisition', [
+            'DMC-ALTO-A-MOSSW001-00-913H-A', '913', 'H', 'Processing a Supply Requisition', [
             ['title',    'MOS-OM-09: Processing a Supply Requisition', 1],
             ['title',    '1. Creating a Requisition', 2],
             ['action',   'Step 1 — Navigate to Supply.', 3],

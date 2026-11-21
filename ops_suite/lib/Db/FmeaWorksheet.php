@@ -26,7 +26,7 @@ class FmeaWorksheet extends Entity implements \JsonSerializable {
     protected string  $title     = 'FMEA Worksheet';
     protected string  $status    = 'draft';
     protected ?int    $docId       = null;
-    protected ?int    $documentId  = null;  // 900 DM — fault description/reference
+    protected ?int    $documentId  = null;  // 410 DM — fault description/reference
     protected string  $createdBy = '';
     protected ?string $createdAt = null;
     protected ?string $updatedAt = null;

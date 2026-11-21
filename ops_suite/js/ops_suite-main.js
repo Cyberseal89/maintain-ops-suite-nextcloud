@@ -1019,9 +1019,9 @@ async function buildProcedureForm(data, fixedAssetId) {
   f.autoLog = add('Auto-create Deficiency if overdue?',
     sel([[0,'No — manual log only'],[1,'Yes — auto-log']], data.create_deficiency_on_fail||0));
 
-  // S1000D DM linkage — 200/720/730 procedure DM for this PM
+  // S1000D DM linkage — 913/520/720 procedure DM for this PM
   var dmLinkWrap = div('ops-form-group ops-form-full');
-  dmLinkWrap.appendChild(el('label',{cls:'ops-form-label',text:'S1000D Procedure DM (200 / 720 / 730)'}));
+  dmLinkWrap.appendChild(el('label',{cls:'ops-form-label',text:'S1000D Procedure DM (913 / 520 / 720)'}));
   var dmLinkRow = div(''); dmLinkRow.style.cssText='display:flex;gap:8px;align-items:center;';
   f._dmId = data.document_id || null;
   var dmLinkDisplay = el('span',{style:'flex:1;font-size:12px;color:#64748b;padding:7px 10px;background:#0f172a;border:1px solid #1e2540;border-radius:6px;',text:'No DM linked'});
@@ -1033,7 +1033,7 @@ async function buildProcedureForm(data, fixedAssetId) {
     API.documents.get(docId).then(dm=>{ dmLinkDisplay.textContent=(S1000D_IC_LABELS[dm.info_code]||dm.info_code)+' — '+dm.title+' ('+dm.doc_number+')'; }).catch(()=>{ dmLinkDisplay.textContent='DM #'+docId; });
   }
   var assetIdForDm = fixedAssetId || (data.asset_id || null);
-  dmLinkBtn.onclick = ()=>showDmPicker('Link Procedure DM', assetIdForDm, ['200','720','730'], f._dmId, dm=>{ f._dmId=dm?dm.id:null; refreshDmDisplay(f._dmId); });
+  dmLinkBtn.onclick = ()=>showDmPicker('Link Procedure DM', assetIdForDm, ['913','520','720'], f._dmId, dm=>{ f._dmId=dm?dm.id:null; refreshDmDisplay(f._dmId); });
   dmClearBtn.onclick = ()=>{ f._dmId=null; refreshDmDisplay(null); };
   refreshDmDisplay(f._dmId);
   dmLinkRow.appendChild(dmLinkDisplay); dmLinkRow.appendChild(dmLinkBtn); dmLinkRow.appendChild(dmClearBtn);
@@ -1041,9 +1041,9 @@ async function buildProcedureForm(data, fixedAssetId) {
   dmLinkWrap.appendChild(el('div',{text:'Optional — links this PM to the authoritative S1000D maintenance procedure DM.',style:'font-size:11px;color:#475569;margin-top:4px;'}));
   wrap.appendChild(dmLinkWrap);
 
-  // T/S DM linkage — 520 Troubleshooting DM; auto-populates deficiency when PM logs an issue
+  // T/S DM linkage — 420 Fault Isolation DM; auto-populates deficiency when PM logs an issue
   var tsLinkWrap = div('ops-form-group ops-form-full');
-  tsLinkWrap.appendChild(el('label',{cls:'ops-form-label',text:'🔍 T/S Procedure DM (520 — Troubleshooting)'}));
+  tsLinkWrap.appendChild(el('label',{cls:'ops-form-label',text:'🔍 T/S Procedure DM (420 — Fault Isolation)'}));
   var tsLinkRow = div(''); tsLinkRow.style.cssText='display:flex;gap:8px;align-items:center;';
   f._tsDmId = data.ts_document_id || null;
   var tsLinkDisplay = el('span',{style:'flex:1;font-size:12px;color:#64748b;padding:7px 10px;background:#0f172a;border:1px solid #1e2540;border-radius:6px;',text:'No T/S DM linked'});
@@ -1052,10 +1052,10 @@ async function buildProcedureForm(data, fixedAssetId) {
   function refreshTsDisplay(docId) {
     if (!docId) { tsLinkDisplay.textContent='No T/S DM linked'; tsClearBtn.style.display='none'; return; }
     tsClearBtn.style.display='';
-    API.documents.get(docId).then(function(dm){ tsLinkDisplay.textContent='🔍 520 — '+dm.title+' ('+dm.doc_number+')'; }).catch(function(){ tsLinkDisplay.textContent='DM #'+docId; });
+    API.documents.get(docId).then(function(dm){ tsLinkDisplay.textContent='🔍 420 — '+dm.title+' ('+dm.doc_number+')'; }).catch(function(){ tsLinkDisplay.textContent='DM #'+docId; });
   }
   var assetIdForTs = fixedAssetId || (data.asset_id || null);
-  tsLinkBtn.onclick = function(){ showDmPicker('Link T/S Procedure DM (520)', assetIdForTs, ['520'], f._tsDmId, function(dm){ f._tsDmId=dm?dm.id:null; refreshTsDisplay(f._tsDmId); }); };
+  tsLinkBtn.onclick = function(){ showDmPicker('Link T/S Procedure DM (420)', assetIdForTs, ['420'], f._tsDmId, function(dm){ f._tsDmId=dm?dm.id:null; refreshTsDisplay(f._tsDmId); }); };
   tsClearBtn.onclick = function(){ f._tsDmId=null; refreshTsDisplay(null); };
   refreshTsDisplay(f._tsDmId);
   tsLinkRow.appendChild(tsLinkDisplay); tsLinkRow.appendChild(tsLinkBtn); tsLinkRow.appendChild(tsClearBtn);
@@ -1558,11 +1558,12 @@ async function viewAssetDetail(id) {
   dmCard.appendChild(dmCardHdr);
 
   var S1000D_DM_SECTIONS = [
-    {codes:['040'], icon:'📘', label:'Description & Operation',   color:'#38bdf8', hint:'System description, tech characteristics, theory of operation'},
-    {codes:['200','720','730'], icon:'🔧', label:'Maintenance Procedures', color:'#4ade80', hint:'Maintenance, removal, and installation procedures (links to PM)'},
-    {codes:['300'], icon:'📦', label:'Illustrated Parts Data',    color:'#fb923c', hint:'Parts list with NSN, part numbers, and quantities'},
-    {codes:['520'], icon:'🔍', label:'Troubleshooting',          color:'#fbbf24', hint:'Fault isolation procedures (links to Deficiencies)'},
-    {codes:['900'], icon:'⚡', label:'Fault Description',        color:'#a78bfa', hint:'Fault reference data (links to FMEA)'},
+    {codes:['040'], icon:'📘', label:'Description',               color:'#38bdf8', hint:'System description, tech characteristics, theory of operation'},
+    {codes:['913','520','720'], icon:'🔧', label:'Maintenance Procedures', color:'#4ade80', hint:'Maintenance, removal, and installation procedures (links to PM)'},
+    {codes:['300'], icon:'🧪', label:'Examinations, Tests & Checks', color:'#2dd4bf', hint:'Test and inspection procedures'},
+    {codes:['941'], icon:'📦', label:'Illustrated Parts Data',    color:'#fb923c', hint:'Parts list with NSN, part numbers, and quantities'},
+    {codes:['420'], icon:'🔍', label:'Fault Isolation',          color:'#fbbf24', hint:'Fault isolation procedures (links to Deficiencies)'},
+    {codes:['410'], icon:'⚡', label:'Fault Description',        color:'#a78bfa', hint:'Fault reference data (links to FMEA)'},
   ];
 
   (async () => {
@@ -2157,26 +2158,30 @@ var DOC_CATEGORIES = ['mil_std_drawing','fmea','drawing','tech_manual','spec','s
 var DOC_CAT_ICONS  = {mil_std_drawing:'📐',fmea:'⚠',drawing:'📐',tech_manual:'📖',spec:'📋',sop:'🔧',test_plan:'🧪',training:'🎓',other:'📄'};
 
 // S1000D Information Codes — determines DM type and drives category suggestion
+// Per S1000D Issue 7, Chap 8.4.1 — must stay in sync with DmcService::INFO_CODES.
+// 1xx (Operation) and 730 (Connect) are intentionally unused by MOS.
 var S1000D_INFO_CODES = [
-  ['040','📘 040 — Description and Operation'],
-  ['200','🔧 200 — Maintenance Procedure'],
-  ['300','📦 300 — Illustrated Parts Data'],
-  ['520','🔍 520 — Troubleshooting'],
-  ['720','🔩 720 — Removal Procedure'],
-  ['730','🔩 730 — Installation Procedure'],
-  ['900','⚡ 900 — Fault Isolation'],
+  ['040','📘 040 — Description'],
+  ['300','🧪 300 — Examinations, Tests and Checks'],
+  ['410','⚡ 410 — General Fault Description'],
+  ['420','🔍 420 — General Fault Isolation Procedure'],
+  ['520','🔩 520 — Remove Procedure'],
+  ['720','🔩 720 — Install Procedure'],
+  ['913','🔧 913 — General Maintenance Procedure'],
+  ['941','📦 941 — Illustrated Parts Data'],
 ];
 // Auto-suggest category from info code when tech writer picks a DM type
-var S1000D_INFO_TO_CATEGORY = {'040':'tech_manual','200':'sop','300':'other','520':'test_plan','720':'sop','730':'sop','900':'fmea'};
+var S1000D_INFO_TO_CATEGORY = {'040':'tech_manual','300':'test_plan','410':'fmea','420':'other','520':'sop','720':'sop','913':'sop','941':'other'};
 
 var S1000D_IC_LABELS = {
-  '040':'📘 Description & Operation',
-  '200':'🔧 Maintenance Procedure',
-  '300':'📦 Illustrated Parts Data',
-  '520':'🔍 Troubleshooting',
-  '720':'🔩 Removal Procedure',
-  '730':'🔩 Installation Procedure',
-  '900':'⚡ Fault Description',
+  '040':'📘 Description',
+  '300':'🧪 Examinations, Tests & Checks',
+  '410':'⚡ Fault Description',
+  '420':'🔍 Fault Isolation',
+  '520':'🔩 Remove Procedure',
+  '720':'🔩 Install Procedure',
+  '913':'🔧 Maintenance Procedure',
+  '941':'📦 Illustrated Parts Data',
 };
 
 /**
@@ -2212,7 +2217,7 @@ function showDmPicker(title, assetId, infoCodes, currentDocId, onPick) {
 }
 
 // ── DM Checklist viewer ───────────────────────────────────────────────────────
-// Opens a technician-facing interactive checklist modal for a procedure DM (200/720/730).
+// Opens a technician-facing interactive checklist modal for a procedure DM (913/520/720).
 async function openDmChecklist(docId, pmTitle) {
   var doc, steps, mpReqs;
   try {
@@ -2452,7 +2457,7 @@ var S1000D_TEMPLATES = {
     {step_type:'action',  content:'[Describe how the system operates under normal conditions, including signal flow or process flow.]', sort_order:12},
     {step_type:'note',    content:'[Add any operational notes, limitations, or special conditions here.]', sort_order:13},
   ],
-  '200': [
+  '913': [ // General maintenance procedure
     {step_type:'title',   content:'1. Safety Requirements',                           sort_order:1},
     {step_type:'warning', content:'WARNING: [State the specific hazard, the consequence if ignored, and the action to avoid it.]', sort_order:2},
     {step_type:'caution', content:'CAUTION: [State equipment or data risk and how to avoid it.]', sort_order:3},
@@ -2471,11 +2476,11 @@ var S1000D_TEMPLATES = {
     {step_type:'action',  content:'Restore the system to normal operating configuration.', sort_order:16},
     {step_type:'note',    content:'Record completion, technician name, and any anomalies in the maintenance log.', sort_order:17},
   ],
-  '300': [
+  '941': [ // Illustrated parts data
     {step_type:'part_item',content:JSON.stringify({item:'1',nsn:'',part_num:'[TBD]',nomenclature:'[Component Name]',qty:1,unit:'EA',remarks:''}), sort_order:1},
     {step_type:'part_item',content:JSON.stringify({item:'2',nsn:'',part_num:'[TBD]',nomenclature:'[Component Name]',qty:1,unit:'EA',remarks:''}), sort_order:2},
   ],
-  '520': [
+  '420': [ // General fault isolation procedure
     {step_type:'symptom',          content:'Symptom 1 — [Describe the observed abnormal condition or fault indication.]', sort_order:1},
     {step_type:'probable_cause',   content:'Probable Cause A — [First most likely root cause.]',                         sort_order:2},
     {step_type:'corrective_action',content:'Corrective Action — [Steps to isolate and correct this cause.]',             sort_order:3},
@@ -2485,7 +2490,7 @@ var S1000D_TEMPLATES = {
     {step_type:'probable_cause',   content:'Probable Cause A — [Most likely root cause.]',                               sort_order:7},
     {step_type:'corrective_action',content:'Corrective Action — [Steps to isolate and correct this cause.]',             sort_order:8},
   ],
-  '720': [
+  '520': [ // Remove procedure
     {step_type:'title',   content:'1. Safety Requirements',                                                               sort_order:1},
     {step_type:'warning', content:'WARNING: [State specific hazard before removal — electrical, hydraulic, thermal, etc.]', sort_order:2},
     {step_type:'title',   content:'2. Prerequisites',                                                                     sort_order:3},
@@ -2500,7 +2505,7 @@ var S1000D_TEMPLATES = {
     {step_type:'action',  content:'Step 3 — [Remove the component and set it aside in a protected area.]',               sort_order:12},
     {step_type:'note',    content:'Tag and bag all removed hardware. Record part numbers and quantities.',                 sort_order:13},
   ],
-  '730': [
+  '720': [ // Install procedure
     {step_type:'title',   content:'1. Safety Requirements',                                                               sort_order:1},
     {step_type:'warning', content:'WARNING: [State specific hazard before installation.]',                                sort_order:2},
     {step_type:'title',   content:'2. Prerequisites',                                                                     sort_order:3},
@@ -2516,7 +2521,7 @@ var S1000D_TEMPLATES = {
     {step_type:'expected_result',content:'System operates normally with no anomalies.',                                   sort_order:13},
     {step_type:'note',    content:'Record installation, part number installed, technician, and date in the maintenance log.', sort_order:14},
   ],
-  '900': [
+  '410': [ // General fault description
     {step_type:'title',   content:'Fault 1 — [Fault code or description]',                                              sort_order:1},
     {step_type:'warning', content:'WARNING: [Any hazard associated with diagnosing this fault.]',                        sort_order:2},
     {step_type:'action',  content:'Check 1 — [First diagnostic check to perform.]',                                     sort_order:3},
@@ -2770,11 +2775,11 @@ async function viewDocDetail(id) {
       var c040 = span('ops-link-chip','📘 Description DM for this Asset');
       linkChips.appendChild(c040); addedAny = true;
     }
-    if (ic === '300' && doc.asset_id) {
+    if (ic === '941' && doc.asset_id) {
       var c300 = span('ops-link-chip','📦 Parts List for this Asset');
       linkChips.appendChild(c300); addedAny = true;
     }
-    if (['200','720','730'].includes(ic)) {
+    if (['913','520','720'].includes(ic)) {
       // Find PMs that link to this DM
       API.procedures.list({asset_id: doc.asset_id}).then(procs => {
         var linked = procs.filter(p=>p.document_id===doc.id);
@@ -2787,7 +2792,7 @@ async function viewDocDetail(id) {
       }).catch(()=>{});
       addedAny = false; // defer to async above
     }
-    if (ic === '520') {
+    if (ic === '420') {
       // Show linked PMs and deficiencies for this T/S DM
       Promise.all([
         API.deficiencies.list({asset_id: doc.asset_id}).catch(()=>([]) ),
@@ -2851,8 +2856,8 @@ async function viewDocDetail(id) {
       }).catch(function(){});
       addedAny = false;
     }
-    if (ic === '900') {
-      // Find FMEA worksheets that reference this 900 DM and add a Push Faults button
+    if (ic === '410') {
+      // Find FMEA worksheets that reference this 410 DM and add a Push Faults button
       API.fmea.listWorksheets({asset_id: doc.asset_id}).then(wsList => {
         var linked = wsList.filter(w => w.document_id == doc.id); // eslint-disable-line eqeqeq
         linked.forEach(w=>{
@@ -2947,8 +2952,8 @@ async function viewDocDetail(id) {
       renderDmContent(doc, steps, contentBody, editContentBtn, id);
     });
 
-    // Personnel / skills requirements — shown for procedure DMs (200/720/730)
-    if (['200','720','730'].indexOf(doc.info_code) >= 0) {
+    // Personnel / skills requirements — shown for procedure DMs (913/520/720)
+    if (['913','520','720'].indexOf(doc.info_code) >= 0) {
       var mpCard = div('ops-card'); mpCard.style.marginTop='16px';
       var mpHdr = div('ops-card-header');
       mpHdr.appendChild(el('h3',{text:'👷 Personnel Requirements'}));
@@ -3051,11 +3056,11 @@ function showFocusEditor(doc, initialSteps, onSave) {
     ]},
   };
   function familyFor(ic) {
-    if (['200','720','730'].includes(ic)) return TYPE_FAMILIES.proced;
+    if (['913','520','720'].includes(ic)) return TYPE_FAMILIES.proced;
     if (ic==='040') return TYPE_FAMILIES.descr;
-    if (ic==='300') return TYPE_FAMILIES.parts;
-    if (ic==='520') return TYPE_FAMILIES.trouble;
-    if (ic==='900') return TYPE_FAMILIES.fault;
+    if (ic==='941') return TYPE_FAMILIES.parts;
+    if (ic==='420') return TYPE_FAMILIES.trouble;
+    if (ic==='410') return TYPE_FAMILIES.fault;
     return TYPE_FAMILIES.proced;
   }
   var family = familyFor(doc.info_code||'040');
@@ -3184,7 +3189,7 @@ function showFocusEditor(doc, initialSteps, onSave) {
 
       // Tool/part refs — procedural only, shown below textarea
       var refsRow = null;
-      if (['200','720','730'].includes(doc.info_code) && ['action','substep'].includes(s.step_type)) {
+      if (['913','520','720'].includes(doc.info_code) && ['action','substep'].includes(s.step_type)) {
         refsRow = div('');
         refsRow.style.cssText = 'display:flex;gap:8px;margin-top:3px;padding-left:38px;';
         var trInp = inp('🔧 Tools…', (s.tool_refs||[]).join(', '));
@@ -3313,11 +3318,11 @@ function showFocusEditor(doc, initialSteps, onSave) {
 function renderDmContent(doc, steps, container, editBtn, docId) {
   container.innerHTML = '';
 
-  var ic = doc.info_code || '200';
+  var ic = doc.info_code || '913';
 
-  // ── Step type config per info code family ─────────────────────────────────
+  // ── Step type config per info code family (S1000D Issue 7, Chap 8.4.1) ─────
   var STEP_CONFIG = {
-    proced: { // 200, 720, 730
+    proced: { // 913 maintenance, 520 remove, 720 install
       types: [
         {v:'title',          l:'Section Title',    style:'color:#e2e8f0;font-weight:800;font-size:14px;border-bottom:1px solid #1e2540;padding-bottom:4px;margin:16px 0 8px;'},
         {v:'warning',        l:'Warning',          style:'background:#7f1d1d33;border:1px solid #f8717166;border-radius:6px;padding:8px 12px;color:#f87171;font-weight:600;'},
@@ -3338,11 +3343,11 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
       ],
       addLabel: '+ Add Section / Paragraph',
     },
-    parts: { // 300 — each step_type='part_item', content = JSON {item,nsn,part_num,nomenclature,qty,unit,remarks}
+    parts: { // 941 IPD — each step_type='part_item', content = JSON {item,nsn,part_num,nomenclature,qty,unit,remarks}
       types: [{v:'part_item',l:'Part Entry',style:''}],
       addLabel: '+ Add Part',
     },
-    trouble: { // 520
+    trouble: { // 420 fault isolation
       types: [
         {v:'symptom',          l:'Symptom',          style:'color:#f87171;font-weight:600;'},
         {v:'probable_cause',   l:'Probable Cause',   style:'color:#fbbf24;padding-left:16px;'},
@@ -3350,7 +3355,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
       ],
       addLabel: '+ Add Symptom Group',
     },
-    fault: { // 900
+    fault: { // 410 fault description
       types: [
         {v:'title',    l:'Fault Description',style:'color:#e2e8f0;font-weight:800;font-size:14px;'},
         {v:'warning',  l:'Warning',          style:'background:#7f1d1d33;border:1px solid #f8717166;border-radius:6px;padding:8px 12px;color:#f87171;font-weight:600;'},
@@ -3362,11 +3367,11 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
   };
 
   function cfgFor(infoCode) {
-    if (['200','720','730'].includes(infoCode)) return STEP_CONFIG.proced;
+    if (['913','520','720'].includes(infoCode)) return STEP_CONFIG.proced;
     if (infoCode === '040') return STEP_CONFIG.descr;
-    if (infoCode === '300') return STEP_CONFIG.parts;
-    if (infoCode === '520') return STEP_CONFIG.trouble;
-    if (infoCode === '900') return STEP_CONFIG.fault;
+    if (infoCode === '941') return STEP_CONFIG.parts;
+    if (infoCode === '420') return STEP_CONFIG.trouble;
+    if (infoCode === '410') return STEP_CONFIG.fault;
     return STEP_CONFIG.proced;
   }
   var cfg = cfgFor(ic);
@@ -3379,7 +3384,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
       return;
     }
 
-    if (ic === '300') {
+    if (ic === '941') {
       // Parts table
       var tbl = makeTable(
         ['Item','NSN','Part Number','Nomenclature','Qty','Unit','Remarks'],
@@ -3392,7 +3397,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
       return;
     }
 
-    if (ic === '520') {
+    if (ic === '420') {
       // Troubleshooting three-column table
       var rows = [];
       var cur = {};
@@ -3460,7 +3465,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
     function rebuildEditor() {
       container.innerHTML = '';
 
-      if (ic === '300') {
+      if (ic === '941') {
         // Parts table editor
         var partsGrid = div(''); partsGrid.style.cssText='display:flex;flex-direction:column;gap:6px;';
         stepList.forEach((s,i) => {
@@ -3480,7 +3485,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
         partsGrid.appendChild(addRow);
         container.appendChild(partsGrid);
 
-      } else if (ic === '520') {
+      } else if (ic === '420') {
         // Troubleshooting editor — groups of 3
         var groups = [];
         for (var gi=0; gi<stepList.length; gi+=3) groups.push(stepList.slice(gi,gi+3));
@@ -3517,7 +3522,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
 
           // Tool/part refs (procedural only)
           var refsSection = div(''); refsSection.style.cssText='display:flex;flex-direction:column;gap:4px;min-width:140px;';
-          if (['200','720','730'].includes(ic)) {
+          if (['913','520','720'].includes(ic)) {
             var trInp = inp('Tools (comma-sep)', (s.tool_refs||[]).join(', ')); trInp.style.cssText='background:#0f172a;border:1px solid #1e2540;border-radius:4px;padding:3px 6px;color:#94a3b8;font-size:10px;';
             var prInp = inp('Parts (comma-sep)', (s.part_refs||[]).join(', ')); prInp.style.cssText='background:#0f172a;border:1px solid #1e2540;border-radius:4px;padding:3px 6px;color:#94a3b8;font-size:10px;';
             trInp.oninput=()=>{ stepList[i].tool_refs=trInp.value.split(',').map(x=>x.trim()).filter(Boolean); };
@@ -3535,7 +3540,7 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
 
           row.appendChild(typeSel);
           row.appendChild(contentEl);
-          if (['200','720','730'].includes(ic)) row.appendChild(refsSection);
+          if (['913','520','720'].includes(ic)) row.appendChild(refsSection);
           row.appendChild(ctrls);
           container.appendChild(row);
         });
@@ -3543,9 +3548,9 @@ function renderDmContent(doc, steps, container, editBtn, docId) {
 
       // Add step / add group / add part button
       var addBtn = btn('ops-btn-sm','+ '+(cfg.addLabel||'Add Step'), () => {
-        if (ic==='300') {
+        if (ic==='941') {
           stepList.push({step_type:'part_item',content:'{}',tool_refs:[],part_refs:[]});
-        } else if (ic==='520') {
+        } else if (ic==='420') {
           stepList.push({step_type:'symptom',content:'',tool_refs:[],part_refs:[]});
           stepList.push({step_type:'probable_cause',content:'',tool_refs:[],part_refs:[]});
           stepList.push({step_type:'corrective_action',content:'',tool_refs:[],part_refs:[]});
@@ -4263,7 +4268,7 @@ async function showDocumentForm(existing, defaultAssetId, onSave, forceDocType) 
   f.assetId = dmAssetSel;
 
   // Info code selector — drives category suggestion + DMC
-  var infoCodeSel = sel(S1000D_INFO_CODES, existing?.info_code||'200');
+  var infoCodeSel = sel(S1000D_INFO_CODES, existing?.info_code||'913');
   dmSection.appendChild(fg('Information Code *', infoCodeSel, false, 'S1000D info code determines the DM type and auto-suggests the category.'));
 
   // In-Work toggle
@@ -4920,7 +4925,7 @@ function viewProcedureDetail(p, onClose) {
   if (p.document_ref) body.appendChild(row('SOP Document', sopLink(p.document_ref)));
   if (p.ts_document_id) {
     var tsRow = div(''); tsRow.style.cssText='display:flex;gap:8px;align-items:center;';
-    var tsBadge = el('span',{text:'🔍 520 T/S DM',style:'font-size:10px;font-weight:700;color:#fbbf24;background:#1a120050;border:1px solid #fbbf2444;border-radius:4px;padding:2px 7px;'});
+    var tsBadge = el('span',{text:'🔍 420 T/S DM',style:'font-size:10px;font-weight:700;color:#fbbf24;background:#1a120050;border:1px solid #fbbf2444;border-radius:4px;padding:2px 7px;'});
     var tsLnk = el('span',{text:'loading…',style:'font-size:12px;color:#fbbf24;cursor:pointer;text-decoration:underline;'});
     tsLnk.onclick = function(){ viewDocDetail(p.ts_document_id); };
     API.documents.get(p.ts_document_id).then(function(dm){ tsLnk.textContent=dm.title||dm.doc_number||('DM #'+p.ts_document_id); }).catch(function(){ tsLnk.textContent='DM #'+p.ts_document_id; });
@@ -5000,7 +5005,7 @@ function viewProcedureDetail(p, onClose) {
     var mpHdr = el('div',{style:'font-size:12px;font-weight:700;color:#38bdf8;text-transform:uppercase;letter-spacing:1px;margin:20px 0 8px;',text:'👷 Manpower Requirements'});
     mpSection.appendChild(mpHdr);
 
-    // ── DM 200 inherited requirements (authoritative source) ──────────────────
+    // ── Procedure DM (913/520/720) inherited requirements (authoritative source) ──────────────────
     if (p.document_id) {
       var [dmReqs, dmDoc] = await Promise.all([
         API.manpower.requirements.list({source_type:'document', source_id:p.document_id}).catch(()=>[]),
@@ -5008,7 +5013,7 @@ function viewProcedureDetail(p, onClose) {
       ]);
       if (dmReqs.length) {
         var dmSub = el('div',{style:'display:flex;align-items:center;gap:8px;margin-bottom:6px;'});
-        dmSub.appendChild(el('span',{text:'From DM '+(dmDoc?.info_code||'200')+':',style:'font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;'}));
+        dmSub.appendChild(el('span',{text:'From DM '+(dmDoc?.info_code||'913')+':',style:'font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.5px;'}));
         if (dmDoc) {
           var dmLink = el('span',{text:dmDoc.title||dmDoc.doc_number||'DM #'+p.document_id,style:'font-size:10px;color:#38bdf8;cursor:pointer;text-decoration:underline;'});
           dmLink.onclick=function(){ overlay.remove(); navigate('doc-detail',p.document_id); };
@@ -5220,7 +5225,7 @@ function showCompleteModal(proc, onDone) {
 
   [hours.wrap, partsCost.wrap, laborCost.wrap, notesWrap].forEach(w => modal.appendChild(w));
 
-  // Issue logging section — shown when a 520 T/S DM is linked to this PM
+  // Issue logging section — shown when a 420 T/S DM is linked to this PM
   var defSummaryInp = null;
   var logDefChk = null;
   if (proc.ts_document_id) {
@@ -5229,7 +5234,7 @@ function showCompleteModal(proc, onDone) {
     issueBanner.appendChild(el('div',{style:'font-size:10px;font-weight:700;color:#f87171;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;',text:'⚠ Issue Found? Log a Deficiency'}));
     var logRow = div(''); logRow.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px;';
     logDefChk = document.createElement('input'); logDefChk.type='checkbox'; logDefChk.id='_chk_log_def';
-    var logLbl = el('label',{text:'Create deficiency from this PM completion (T/S DM 520 pre-linked)',style:'font-size:12px;color:#f87171;cursor:pointer;'});
+    var logLbl = el('label',{text:'Create deficiency from this PM completion (T/S DM 420 pre-linked)',style:'font-size:12px;color:#f87171;cursor:pointer;'});
     logLbl.htmlFor='_chk_log_def';
     logRow.appendChild(logDefChk); logRow.appendChild(logLbl);
     issueBanner.appendChild(logRow);
@@ -5240,7 +5245,7 @@ function showCompleteModal(proc, onDone) {
     defSumWrap.appendChild(defSummaryInp);
     issueBanner.appendChild(defSumWrap);
     logDefChk.onchange = function(){ defSumWrap.style.display = logDefChk.checked ? '' : 'none'; };
-    issueBanner.appendChild(el('div',{text:'T/S DM: 520 — linked (will auto-populate fault isolation procedure on the deficiency)',style:'font-size:10px;color:#475569;margin-top:4px;'}));
+    issueBanner.appendChild(el('div',{text:'T/S DM: 420 — linked (will auto-populate fault isolation procedure on the deficiency)',style:'font-size:10px;color:#475569;margin-top:4px;'}));
     modal.appendChild(issueBanner);
   }
 
@@ -5505,7 +5510,7 @@ async function viewDefDetail(id) {
       lw.appendChild(manChip);
     }).catch(()=>{});
   }
-  // 520 DM linkage — troubleshooting procedure for this deficiency
+  // 420 DM linkage — fault isolation procedure for this deficiency
   var dmChipWrap = div('ops-tags'); dmChipWrap.style.marginTop='8px;';
   function render520Chip(docId) {
     dmChipWrap.innerHTML = '';
@@ -5516,15 +5521,15 @@ async function viewDefDetail(id) {
         dmChipWrap.appendChild(chip);
         if (userCanEdit) {
           var chg = el('span',{text:'↩ Change',cls:'ops-link-chip',style:'cursor:pointer;font-size:10px;color:#64748b;'});
-          chg.onclick = ()=>showDmPicker('Link Troubleshooting DM (520)',def.asset_id,['520'],docId,async d=>{
+          chg.onclick = ()=>showDmPicker('Link Fault Isolation DM (420)',def.asset_id,['420'],docId,async d=>{
             await API.deficiencies.update(id,{document_id:d?d.id:null}); render520Chip(d?d.id:null);
           });
           dmChipWrap.appendChild(chg);
         }
       }).catch(()=>{});
     } else if (userCanEdit) {
-      var link520 = el('span',{text:'+ Link 520 Troubleshooting DM',cls:'ops-link-chip',style:'cursor:pointer;color:#fbbf24;border-color:#fbbf2444;border-style:dashed;'});
-      link520.onclick = ()=>showDmPicker('Link Troubleshooting DM (520)',def.asset_id,['520'],null,async d=>{
+      var link520 = el('span',{text:'+ Link 420 Fault Isolation DM',cls:'ops-link-chip',style:'cursor:pointer;color:#fbbf24;border-color:#fbbf2444;border-style:dashed;'});
+      link520.onclick = ()=>showDmPicker('Link Fault Isolation DM (420)',def.asset_id,['420'],null,async d=>{
         if (!d) return;
         await API.deficiencies.update(id,{document_id:d.id}); render520Chip(d.id);
       });
@@ -8962,23 +8967,24 @@ async function viewUserManual() {
   // ── 11. S1000D Technical Manuals ────────────────────────────────────────
   (function(){
     var c=mcard('s-s1000d','📘','S1000D Technical Manuals');
-    c.appendChild(pp('MOS includes a full S1000D Issue 6 authoring and publication system. Technical writers create Data Modules (atomic units of content), which are assembled into Publications and delivered as Interactive Electronic Technical Manuals (IETMs).'));
+    c.appendChild(pp('MOS includes a full S1000D Issue 7 authoring and publication system. Technical writers create Data Modules (atomic units of content), which are assembled into Publications and delivered as Interactive Electronic Technical Manuals (IETMs).'));
     c.appendChild(sh('Info Codes — What Type of DM to Create'));
     c.appendChild(ul([
-      kw('040 — Description & Operation')+' — describes the system, component, theory of operation, or technical characteristics. Links automatically to the asset detail page.',
-      kw('200 — Maintenance Procedure')+' — scheduled or unscheduled maintenance procedures. Link this DM to a PM Procedure via the '+cd('📖 S1000D Procedure DM')+' field on the PM form.',
-      kw('300 — Illustrated Parts Data')+' — parts list with NSN, CAGE code, part numbers, quantities, and units. Appears in the Asset S1000D card under Parts.',
-      kw('520 — Troubleshooting')+' — fault isolation procedure (sequential diagnostic steps). Link this DM to a Deficiency via the Linked Configuration section.',
-      kw('720 — Removal Procedure')+' — step-by-step component removal. Links to PM Procedures.',
-      kw('730 — Installation Procedure')+' — step-by-step component installation. Links to PM Procedures.',
-      kw('900 — Fault Description')+' — known fault reference data: fault codes, symptoms, probable causes, effects. Link this DM to an FMEA Worksheet. Use the '+kw('🔄 Push Faults to FMEA')+' button to auto-create FMEA entries from the DM\'s fault titles.',
+      kw('040 — Description')+' — describes the system, component, theory of operation, or technical characteristics. Links automatically to the asset detail page.',
+      kw('913 — General Maintenance Procedure')+' — scheduled or unscheduled maintenance procedures. Link this DM to a PM Procedure via the '+cd('📖 S1000D Procedure DM')+' field on the PM form.',
+      kw('300 — Examinations, Tests and Checks')+' — inspection and test procedures. Default info code for Test Plan documents.',
+      kw('941 — Illustrated Parts Data')+' — parts list with NSN, CAGE code, part numbers, quantities, and units. Appears in the Asset S1000D card under Parts.',
+      kw('420 — General Fault Isolation Procedure')+' — fault isolation procedure (sequential diagnostic steps). Link this DM to a Deficiency via the Linked Configuration section.',
+      kw('520 — Remove Procedure')+' — step-by-step component removal. Links to PM Procedures.',
+      kw('720 — Install Procedure')+' — step-by-step component installation. Links to PM Procedures.',
+      kw('410 — General Fault Description')+' — known fault reference data: fault codes, symptoms, probable causes, effects. Link this DM to an FMEA Worksheet. Use the '+kw('🔄 Push Faults to FMEA')+' button to auto-create FMEA entries from the DM\'s fault titles.',
     ]));
     c.appendChild(sh('Creating a Data Module'));
     c.appendChild(ul([
       'Library → '+kw('+ Add to Library')+' → '+kw('📘 Data Module')+'.',
       'Select the linked asset and info code. A Data Module Code (DMC) is auto-generated from your asset code.',
       'The editor opens with a pre-populated S1000D template for the selected info code. Replace the placeholder text with your content.',
-      'Step types: '+kw('Title')+' / '+kw('Warning')+' / '+kw('Caution')+' / '+kw('Note')+' / '+kw('Action')+' / '+kw('Expected Result')+' / '+kw('Tech Char')+' (for spec tables) / '+kw('Part Item')+' (for 300 DMs).',
+      'Step types: '+kw('Title')+' / '+kw('Warning')+' / '+kw('Caution')+' / '+kw('Note')+' / '+kw('Action')+' / '+kw('Expected Result')+' / '+kw('Tech Char')+' (for spec tables) / '+kw('Part Item')+' (for 941 DMs).',
       'When content is finalized, advance the issue number and set in-work to 0 to release the DM.',
     ]));
     c.appendChild(sh('Building a Publication'));
@@ -9015,12 +9021,12 @@ async function viewUserManual() {
       'Right-click any canvas node → '+kw('Open FMEA Worksheet')+' to create or open the worksheet for that node.',
       'Each worksheet row is one failure mode — fill in: '+kw('Function')+', '+kw('Failure Mode')+', '+kw('Local Effect')+', '+kw('System Effect')+', '+kw('Detection Method')+', Severity (S), Occurrence (O), Detectability (D).',
       'RPN = S × O × D. RPN > 200 = Critical (red), RPN > 100 = High (yellow).',
-      kw('Link a 900 DM')+' to the worksheet via the '+kw('⚡ Fault Description DM')+' chip in the worksheet header. The 900 DM documents the same failure modes in a technician-facing format.',
-      'Once the 900 DM is linked and authored (Title steps = fault names), click '+kw('🔄 Push Faults to FMEA')+' on the DM detail page to auto-create skeleton FMEA entries — one row per fault title. Fill in S/O/D values afterward.',
+      kw('Link a 410 DM')+' to the worksheet via the '+kw('⚡ Fault Description DM')+' chip in the worksheet header. The 410 DM documents the same failure modes in a technician-facing format.',
+      'Once the 410 DM is linked and authored (Title steps = fault names), click '+kw('🔄 Push Faults to FMEA')+' on the DM detail page to auto-create skeleton FMEA entries — one row per fault title. Fill in S/O/D values afterward.',
     ]));
     c.appendChild(sh('The Analytical Chain'));
-    c.appendChild(pp('FMEA (engineering analysis) → '+kw('900 DM')+' (known fault reference for technicians) → '+kw('520 DM')+' (how to isolate it, step-by-step) → '+kw('Deficiency')+' (live fault record in the field) → '+kw('200/720/730 DM')+' (how to fix it).'));
-    c.appendChild(tip('Build the FMEA on the Canvas first, then author the 900 DM from those findings, push them back to populate the worksheet entries, and finally write the 520 DM for the field technician who needs to isolate the fault.'));
+    c.appendChild(pp('FMEA (engineering analysis) → '+kw('410 DM')+' (known fault reference for technicians) → '+kw('420 DM')+' (how to isolate it, step-by-step) → '+kw('Deficiency')+' (live fault record in the field) → '+kw('913/520/720 DM')+' (how to fix it).'));
+    c.appendChild(tip('Build the FMEA on the Canvas first, then author the 410 DM from those findings, push them back to populate the worksheet entries, and finally write the 420 DM for the field technician who needs to isolate the fault.'));
     mc.appendChild(c);
   })();
 
@@ -11130,11 +11136,11 @@ async function viewFmeaWorksheet(id) {
     if (full) openFmeaReport(full, full.entries||[]);
   }));
 
-  // 900 DM linkage chip
+  // 410 (Fault Description) DM linkage chip
   var fmeaDmBar = div(''); fmeaDmBar.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0 10px;flex-wrap:wrap;';
   function render900Chip(docId) {
     fmeaDmBar.innerHTML = '';
-    fmeaDmBar.appendChild(el('span',{text:'⚡ Fault Description DM (900):',style:'font-size:11px;color:#64748b;font-weight:700;'}));
+    fmeaDmBar.appendChild(el('span',{text:'⚡ Fault Description DM (410):',style:'font-size:11px;color:#64748b;font-weight:700;'}));
     if (docId) {
       API.documents.get(docId).then(dm900=>{
         var chip = el('span',{text:dm900.title,cls:'ops-link-chip',style:'cursor:pointer;color:#a78bfa;border-color:#a78bfa44;'});
@@ -11160,14 +11166,14 @@ async function viewFmeaWorksheet(id) {
         fmeaDmBar.appendChild(mergeBtn);
 
         var chg = el('span',{text:'↩ Change',cls:'ops-link-chip',style:'cursor:pointer;font-size:10px;color:#64748b;'});
-        chg.onclick = ()=>showDmPicker('Link Fault Description DM (900)', ws.asset_id, ['900'], docId, async d=>{
+        chg.onclick = ()=>showDmPicker('Link Fault Description DM (410)', ws.asset_id, ['410'], docId, async d=>{
           await API.fmea.updateWorksheet(ws.id,{document_id:d?d.id:null}); render900Chip(d?d.id:null);
         });
         fmeaDmBar.appendChild(chg);
       }).catch(()=>{});
     } else {
-      var link900 = el('span',{text:'+ Link 900 Fault Description DM',cls:'ops-link-chip',style:'cursor:pointer;color:#a78bfa;border-color:#a78bfa44;border-style:dashed;'});
-      link900.onclick = ()=>showDmPicker('Link Fault Description DM (900)', ws.asset_id, ['900'], null, async d=>{
+      var link900 = el('span',{text:'+ Link 410 Fault Description DM',cls:'ops-link-chip',style:'cursor:pointer;color:#a78bfa;border-color:#a78bfa44;border-style:dashed;'});
+      link900.onclick = ()=>showDmPicker('Link Fault Description DM (410)', ws.asset_id, ['410'], null, async d=>{
         if (!d) return;
         await API.fmea.updateWorksheet(ws.id,{document_id:d.id}); render900Chip(d.id);
       });
@@ -11279,7 +11285,7 @@ async function viewFmeaWorksheet(id) {
         if (rcmDec.task_interval) ftr.appendChild(el('span',{text:'Interval: '+rcmDec.task_interval,style:'font-size:11px;color:#64748b;'}));
         if (rcmDec.approved_by)   ftr.appendChild(el('span',{text:'✓ '+rcmDec.approved_by,style:'font-size:11px;color:#4ade80;'}));
         ftr.appendChild(btn('ops-btn-sm','✏ RCM', function(){ showRcmDecisionForm(ws, e, rcmDec, function(){ viewFmeaWorksheet(id); }); }));
-        // Generate PM + DM 200 — only for actionable task types, shown as chip once linked
+        // Generate PM + DM 913 — only for actionable task types, shown as chip once linked
         var canGenPm = ['on_condition','scheduled_restoration','scheduled_discard','failure_finding'].indexOf(rcmDec.task_type) >= 0;
         if (canGenPm) {
           if (rcmDec.linked_procedure_id) {
@@ -11296,21 +11302,21 @@ async function viewFmeaWorksheet(id) {
               genBtn.onclick=async function(){
                 genBtn.disabled=true; genBtn.textContent='Loading…';
                 try {
-                  // Fetch existing data_module docs for this asset (info_code 200/720/730)
+                  // Fetch existing data_module docs for this asset (info_code 913/520/720)
                   var allDocs = assetId
                     ? await API.documents.list({asset_id: assetId, doc_type: 'data_module'}).catch(()=>[])
                     : [];
-                  var procDocs = allDocs.filter(function(d){ return ['200','720','730'].indexOf(d.info_code) >= 0; });
+                  var procDocs = allDocs.filter(function(d){ return ['913','520','720'].indexOf(d.info_code) >= 0; });
 
                   // Build picker modal
                   var pickerBody = div(''); pickerBody.style.cssText='display:flex;flex-direction:column;gap:8px;';
-                  pickerBody.appendChild(el('p',{text:'Select an existing maintenance DM to link this PM to, or create a new DM 200 stub:',style:'font-size:12px;color:#94a3b8;margin:0 0 8px;'}));
+                  pickerBody.appendChild(el('p',{text:'Select an existing maintenance DM to link this PM to, or create a new DM 913 stub:',style:'font-size:12px;color:#94a3b8;margin:0 0 8px;'}));
 
                   var selected = {docId: null}; // null = create new
 
-                  // "Create new DM 200 stub" option — selected by default
+                  // "Create new DM 913 stub" option — selected by default
                   var newOpt = el('div',{style:'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;border:2px solid #0284c7;background:#0c1929;cursor:pointer;'});
-                  newOpt.innerHTML='<span style="font-size:18px;">➕</span><div><div style="font-size:13px;font-weight:700;color:#e2e8f0;">Create new DM 200 stub</div><div style="font-size:11px;color:#64748b;">A blank maintenance procedure data module will be created and linked</div></div>';
+                  newOpt.innerHTML='<span style="font-size:18px;">➕</span><div><div style="font-size:13px;font-weight:700;color:#e2e8f0;">Create new DM 913 stub</div><div style="font-size:11px;color:#64748b;">A blank maintenance procedure data module will be created and linked</div></div>';
                   newOpt.dataset.selected='1';
                   pickerBody.appendChild(newOpt);
 
@@ -11327,7 +11333,7 @@ async function viewFmeaWorksheet(id) {
                     procDocs.forEach(function(d){
                       var opt = el('div',{style:'display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;border:2px solid #334155;background:#0c1929;cursor:pointer;'});
                       opt.dataset.dmopt='1';
-                      var badge = d.info_code==='200'?'📋 DM 200':d.info_code==='720'?'🔧 DM 720':'⚙ DM '+d.info_code;
+                      var badge = d.info_code==='913'?'📋 DM 913':d.info_code==='520'?'🔧 DM 520':'⚙ DM '+d.info_code;
                       var statusColor = d.status==='released'?'#4ade80':d.status==='draft'?'#fb923c':'#64748b';
                       opt.innerHTML='<span style="font-size:16px;flex-shrink:0;">'+badge+'</span>'
                         +'<div style="min-width:0;flex:1;">'

@@ -4,6 +4,39 @@ All notable changes to Maintain Ops Suite are documented here.
 
 ## [Unreleased]
 
+## [3.36.0] - 2026-11-20
+### Fixed — S1000D information code conformance
+MOS info codes were realigned to the S1000D Issue 7 standard, verified against the
+Chapter 8.4.1 (Information codes) spec text. Several codes previously used by MOS
+denoted entirely different information types in the spec.
+
+| Old code | Old MOS label | New code | S1000D Issue 7 meaning | Spec source |
+|---|---|---|---|---|
+| 040 | Description and Operation | 040 | Description (relabel only) | unchanged |
+| 200 | Maintenance Procedure | 913 | General maintenance procedure | Table 12, Code 900 Miscellaneous |
+| 300 | Illustrated Parts Data | 941 | Illustrated parts data (IPD) | Table 12 |
+| 900 | Fault Isolation / Fault Description | 410 | General fault description | Table 7, Code 400 |
+| 520 | Troubleshooting | 420 | General fault isolation procedure | Table 7, Code 400 |
+| 720 | Removal Procedure | 520 | Remove procedure | Table 8, Code 500 |
+| 730 | Installation Procedure | 720 | Install procedure | Table 10, Code 700 |
+
+- Operation is the separate 1xx band and is not used by MOS; 040 is now labelled "Description" only.
+- 730 (spec meaning: "Connect procedure") is now unused and reserved for future use.
+- 300 (spec meaning: "Examinations, tests and checks") is freed by the IPD move and is now the
+  default info code for the `test_plan` document category (previously mapped to 520).
+- Document category → info code defaults: `sop` → 913, `test_plan` → 300, `fmea` → 410.
+- Updated everywhere info codes drive behaviour: `DmcService::INFO_CODES` / `CATEGORY_TO_INFO_CODE`,
+  DM type picker and labels, DM templates, step-editor routing, DM renderers, asset S1000D card,
+  PM / deficiency / FMEA DM-picker filters, RCM "Generate PM + DM" stub (now creates a 913 DM),
+  DocumentationSeeder (seeded MOS SM/OM DMs and their prose), and the in-app User Manual.
+- `DmcService::getAssetSns()` queried a non-existent `ops_assets.asset_id_label` column
+  (that value is computed at serialization time in `Asset::jsonSerialize()`). It now reads the real
+  `asset_code` column and falls back to `ASSET-%04d` when it is null/empty.
+  `getUsedVariants()` now uses the `IResult::fetchAll()` API.
+
+**Note:** existing Data Module rows in `ops_documents` still carry the old codes. Migrating them
+is a separate, out-of-band DB cleanup step and is not performed by this release.
+
 ## [3.35.0] - 2026-11-06
 ### Changed
 - Nextcloud compatibility raised to 27–35 (was capped at 33, so NC34/35 refused to enable the app)
