@@ -86,6 +86,11 @@ class AssetController extends Controller {
             }
         }
 
+        $shopId = $this->parsePositiveInt($data['shop_id'] ?? null);
+        if ($shopId === null) {
+            return new DataResponse(['message' => 'shop_id is required'], Http::STATUS_BAD_REQUEST);
+        }
+
         $asset = new Asset();
         $asset->setName($data['name'] ?? '');
         $asset->setAssetType($data['asset_type'] ?? 'hardware');
@@ -100,7 +105,7 @@ class AssetController extends Controller {
         $asset->setStatus($data['status'] ?? 'operational');
         $asset->setNotes($data['notes'] ?? '');
         $asset->setPlatformId(isset($data['platform_id']) && $data['platform_id'] ? (int)$data['platform_id'] : null);
-        $asset->setShopId(isset($data['shop_id']) && $data['shop_id'] ? (int)$data['shop_id'] : null);
+        $asset->setShopId($shopId);
         $asset->setParentId(isset($data['parent_id']) && $data['parent_id'] ? (int)$data['parent_id'] : null);
         $asset->setTags($data['tags'] ?? '');
         $asset->setLinkedAssets($data['linked_assets'] ?? '');
@@ -135,16 +140,13 @@ class AssetController extends Controller {
         $asset->setCreatedAt($now);
         $asset->setUpdatedAt($now);
 
-        // Auto-generate asset code if shop is assigned
-        $shopId   = $asset->getShopId();
+        // Auto-generate asset code (shop_id is mandatory)
         $parentId = $asset->getParentId();
-        if ($shopId !== null) {
-            $codes = $this->codeService->generate($asset->getAssetType(), $shopId, $parentId);
-            $asset->setAssetCode($codes['asset_code']);
-            $asset->setSystemPosition($codes['system_position']);
-            $asset->setDepth($codes['depth']);
-            $asset->setHierarchyPath($codes['hierarchy_path']);
-        }
+        $codes = $this->codeService->generate($asset->getAssetType(), $shopId, $parentId);
+        $asset->setAssetCode($codes['asset_code']);
+        $asset->setSystemPosition($codes['system_position']);
+        $asset->setDepth($codes['depth']);
+        $asset->setHierarchyPath($codes['hierarchy_path']);
 
         $inserted = $this->mapper->insert($asset);
 
@@ -168,6 +170,19 @@ class AssetController extends Controller {
         }
 
         $data = $this->request->getParams();
+
+        $oldAssetType = $asset->getAssetType();
+        $oldShopId    = $asset->getShopId();
+        $oldParentId  = $asset->getParentId();
+
+        if (array_key_exists('shop_id', $data)) {
+            $incomingShopId = $this->parsePositiveInt($data['shop_id']);
+            if ($incomingShopId === null && $oldShopId !== null) {
+                return new DataResponse(['message' => 'shop_id cannot be cleared once set'], Http::STATUS_BAD_REQUEST);
+            }
+            $asset->setShopId($incomingShopId);
+        }
+
         if (array_key_exists('name', $data))             $asset->setName($data['name']);
         if (array_key_exists('asset_type', $data))       $asset->setAssetType($data['asset_type']);
         if (array_key_exists('manufacturer', $data))     $asset->setManufacturer($data['manufacturer']);
@@ -181,7 +196,6 @@ class AssetController extends Controller {
         if (array_key_exists('status', $data))           $asset->setStatus($data['status']);
         if (array_key_exists('notes', $data))            $asset->setNotes($data['notes']);
         if (array_key_exists('platform_id', $data))      $asset->setPlatformId($data['platform_id'] ? (int)$data['platform_id'] : null);
-        if (array_key_exists('shop_id', $data))          $asset->setShopId($data['shop_id'] ? (int)$data['shop_id'] : null);
         if (array_key_exists('parent_id', $data))        $asset->setParentId($data['parent_id'] ? (int)$data['parent_id'] : null);
         if (array_key_exists('tdp_source_asset_id', $data)) $asset->setTdpSourceAssetId($data['tdp_source_asset_id'] ? (int)$data['tdp_source_asset_id'] : null);
         if (array_key_exists('tags', $data))             $asset->setTags($data['tags']);
@@ -210,7 +224,16 @@ class AssetController extends Controller {
         }
 
         $asset->setUpdatedAt(date('Y-m-d H:i:s'));
-        $updated = $this->mapper->update($asset);
+
+        $codesNeedRegen = $asset->getAssetType() !== $oldAssetType
+            || $asset->getShopId() !== $oldShopId
+            || $asset->getParentId() !== $oldParentId;
+
+        if ($codesNeedRegen && $asset->getShopId() !== null) {
+            $updated = $this->codeService->cascadeRegenerate($asset);
+        } else {
+            $updated = $this->mapper->update($asset);
+        }
 
         // Recalculate readiness if criticality is set
         if ($updated->getCriticalityCode()) {
@@ -295,5 +318,16 @@ class AssetController extends Controller {
             'asset'     => $updated->jsonSerialize(),
             'readiness' => $readiness?->jsonSerialize(),
         ]);
+    }
+
+    /**
+     * Parse a value as a strictly positive integer (>= 1), returning null otherwise.
+     */
+    private function parsePositiveInt(mixed $value): ?int {
+        if (is_bool($value) || (!is_int($value) && !is_string($value)) || $value === '') {
+            return null;
+        }
+        $parsed = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        return $parsed === false ? null : (int)$parsed;
     }
 }

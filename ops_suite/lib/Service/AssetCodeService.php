@@ -85,6 +85,66 @@ class AssetCodeService {
     }
 
     /**
+     * Regenerate asset_code, system_position, depth, and hierarchy_path for an
+     * existing asset whose asset_type, shop_id, or parent_id changed, persist it,
+     * and cascade the updated prefix/path/depth down all descendants inside a
+     * single DB transaction without consuming new sequence numbers for descendants.
+     */
+    public function cascadeRegenerate(Asset $asset): Asset {
+        $shopId = $asset->getShopId();
+        if ($shopId === null) {
+            return $this->assetMapper->update($asset);
+        }
+
+        $this->db->beginTransaction();
+        try {
+            $codes = $this->generate($asset->getAssetType(), $shopId, $asset->getParentId());
+            $asset->setAssetCode($codes['asset_code']);
+            $asset->setSystemPosition($codes['system_position']);
+            $asset->setDepth($codes['depth']);
+            $asset->setHierarchyPath($codes['hierarchy_path']);
+
+            $updated = $this->assetMapper->update($asset);
+            $this->cascadeDescendants($updated);
+
+            $this->db->commit();
+            return $updated;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+    }
+
+    /**
+     * Recursively update asset_code, hierarchy_path, and depth for all
+     * descendants of $newParent while preserving each descendant's system_position.
+     *
+     * @param array<int, true> $visited
+     */
+    private function cascadeDescendants(Asset $newParent, array &$visited = []): void {
+        $parentId = $newParent->getId();
+        if ($parentId === null) {
+            return;
+        }
+        $visited[$parentId] = true;
+
+        foreach ($this->assetMapper->findChildren($parentId) as $child) {
+            $childId = $child->getId();
+            if ($childId !== null && isset($visited[$childId])) {
+                continue;
+            }
+            $pos = $child->getSystemPosition();
+            if ($pos !== null && $pos !== '') {
+                $child->setAssetCode($newParent->getAssetCode() . '-' . $pos);
+                $child->setHierarchyPath($newParent->getHierarchyPath() . '/' . $pos);
+            }
+            $child->setDepth($newParent->getDepth() + 1);
+            $updatedChild = $this->assetMapper->update($child);
+            $this->cascadeDescendants($updatedChild, $visited);
+        }
+    }
+
+    /**
      * Atomically get-and-increment the sequence for a (shop, parent) pair.
      * Uses a DB transaction to prevent concurrent duplicate codes.
      */

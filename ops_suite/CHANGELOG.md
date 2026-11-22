@@ -4,6 +4,12 @@ All notable changes to Maintain Ops Suite are documented here.
 
 ## [Unreleased]
 
+## [3.36.1] - 2026-11-22
+### Fixed — Mandatory `shop_id` and cascading asset code regeneration
+- `AssetController::create()` now requires `shop_id` to be a positive integer (`400 Bad Request` `{"message": "shop_id is required"}` when missing, empty, or zero), ensuring every newly created asset receives an asset code.
+- `AssetController::update()` now rejects attempts to clear `shop_id` (`null`, empty, or `0`) once set (`400 Bad Request` `{"message": "shop_id cannot be cleared once set"}`).
+- Added `AssetCodeService::cascadeRegenerate()` so changing `asset_type`, `shop_id`, or `parent_id` on an existing asset regenerates its own `asset_code`, `system_position`, `depth`, and `hierarchy_path` (consuming one sequence number) and recursively cascades the new prefix, path, and depth across all descendants in a single DB transaction without consuming new sequence numbers for descendants.
+
 ## [3.36.0] - 2026-11-20
 ### Fixed — S1000D information code conformance
 MOS info codes were realigned to the S1000D Issue 7 standard, verified against the
